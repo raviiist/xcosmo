@@ -1,0 +1,15 @@
+run: https://github.com/raviiist/xcosmo/actions/runs/46196475923
+time: Sat Nov 28 22:24:42 UTC 2026
+status: success
+{
+ "generated": "2026-11-28T22:24:24.088292+00:00",
+ "errors": [
+  "SOCRATES: no candidate URL returned CSV"
+ ],
+ "notes": [
+  "SOCRATES candidate https://celestrak.org/SOCRATES/query.php?CATNR={id}&ORDER=MAXPROB&MAX=50&FORMAT=CSV -> HTTP 404",
+  "SOCRATES candidate https://celestrak.org/SOCRATES/table-socrates.php?CATNR={id}&ORDER=MAXPROB&MAX=50&FORMAT=CSV -> HTTP 200, starts '<!doctype html>\\r\\n\\r\\n<html>\\r\\n\\r\\n<head>\\r\\n\\r\\n<'",
+  "SOCRATES candidate https://celestrak.org/SOCRATES/query.php?CATNR={id}&ORDER=MAXPROB&MAX=50&FORMAT=csv -> HTTP 404",
+  "GEMINI_API_KEY not set \u2014 explainers not refreshed"
+ ]
+}
