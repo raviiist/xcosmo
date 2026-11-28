@@ -1,0 +1,61 @@
+== 1. first run
+== shot 01-language
+== tap 'English' at 172 961
+== shot 02-welcome
+== tap 'NEXT' at 540 1526
+== shot 03-disclaimer
+== tap 'I understand' at 290 1146
+== tap 'NEXT' at 540 1289
+== shot 04-location
+== tap 'CHOOSE LOCATION' at 574 862
+== shot 05-city-search
+== NOT FOUND: 'Bengaluru'
+== shot 06-location-set
+== NOT FOUND: 'ENTER XCOSMO'
+== shot 10-orbit
+== 2. globe interactions
+== NOT FOUND: 'Filters'
+== shot 11-filters
+== NOT FOUND: 'Filters'
+== shot 12-globe-tap
+== 3. passes
+== NOT FOUND: 'PASSES'
+== shot 20-passes
+== shot 21-passes-list
+== shot 22-passes-list2
+== NOT FOUND: 'ISS (ZARYA)'
+== shot 23-pass-detail
+== 4. find
+== NOT FOUND: 'FIND'
+== shot 30-find
+== shot 31-search-starlink
+== shot 32-search-iss
+== NOT FOUND: 'ISS (ZARYA)'
+== shot 33-sat-profile
+== shot 34-sat-profile-2
+== shot 35-sat-profile-3
+== NOT FOUND: 'PASS SCHEDULE OVER GROUND STATIONS'
+== shot 36-stations
+== shot 37-stations-2
+== 5. watch + space
+== NOT FOUND: 'WATCH'
+== shot 40-watch
+== NOT FOUND: 'SPACE'
+== shot 50-launches
+== NOT FOUND: 'Sky events'
+== shot 51-sky-events
+== NOT FOUND: 'Deep space'
+== shot 52-deep-space
+== NOT FOUND: 'Space weather'
+== shot 53-weather
+== 6. settings
+== NOT FOUND: 'ORBIT'
+== NOT FOUND: 'Settings'
+== shot 60-settings
+== shot 61-settings-2
+== shot 62-settings-3
+== 7. hindi
+== NOT FOUND: 'Settings'
+== NOT FOUND: 'हिन्दी'
+== shot 70-hindi-orbit
+== done
