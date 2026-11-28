@@ -32,8 +32,9 @@ tap "English"; shot 02-welcome
 tap "NEXT"; shot 03-disclaimer
 tap "I understand"; tap "NEXT"; shot 04-location
 tap "CHOOSE LOCATION"; sleep 1
-adb shell input text "Bengaluru"; sleep 5; shot 05-city-search
-tap "Bengaluru" 1; sleep 1; shot 06-location-set
+tap "City, place or"; adb shell input text "Bengaluru"; sleep 6; shot 05-city-search
+adb shell input keyevent KEYCODE_BACK; sleep 1
+tap "ISTRAC Bengaluru"; sleep 1; shot 06-location-set
 tap "ENTER XCOSMO"; sleep 40; shot 10-orbit 3
 log "2. globe interactions"
 tap "Filters"; shot 11-filters
@@ -47,7 +48,7 @@ tap "ISS (ZARYA)"; shot 23-pass-detail 3
 adb shell input keyevent KEYCODE_BACK; sleep 1
 log "4. find"
 tap "FIND"; shot 30-find
-adb shell input tap 540 420; sleep 1
+tap "Name, NORAD number or launch ID"
 type_text "STARLINK"; adb shell input keyevent KEYCODE_BACK; shot 31-search-starlink
 adb shell input keyevent KEYCODE_DEL; sleep 0.3
 for i in 1 2 3 4 5 6 7 8; do adb shell input keyevent KEYCODE_DEL; done
