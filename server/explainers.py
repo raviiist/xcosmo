@@ -64,14 +64,12 @@ def load_previous(name):
 # ---------------------------------------------------------------- SOCRATES URL probe
 def probe_socrates():
     candidates = [
-        "https://celestrak.org/SOCRATES/query.php?CATNR={id}&ORDER=MAXPROB&MAX=50&FORMAT=CSV",
-        "https://celestrak.org/SOCRATES/table-socrates.php?CATNR={id}&ORDER=MAXPROB&MAX=50&FORMAT=CSV",
-        "https://celestrak.org/SOCRATES/query.php?CATNR={id}&ORDER=MAXPROB&MAX=50&FORMAT=csv",
+        "https://celestrak.org/SOCRATES/table-socrates.php?CATNR={id}&ORDER=MAXPROB&MAX=50",
     ]
     for c in candidates:
         try:
             code, body = get(c.replace("{id}", "25544"))
-            if code == 200 and body.lstrip().startswith("NORAD_CAT_ID_1"):
+            if code == 200 and (body.lstrip().startswith("NORAD_CAT_ID_1") or ("SOCRATES" in body and "TCA" in body and "<td" in body)):
                 status["notes"].append("SOCRATES ok: " + c)
                 return c
             status["notes"].append(f"SOCRATES candidate {c} -> HTTP {code}, starts {body[:40]!r}")

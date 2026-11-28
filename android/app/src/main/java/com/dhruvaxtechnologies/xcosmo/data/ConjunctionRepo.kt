@@ -43,8 +43,7 @@ class ConjunctionRepo(private val ctx: Context, private val prefs: Prefs, privat
     private val dir = File(ctx.filesDir, "watch").apply { mkdirs() }
 
     private val candidates = listOf(
-        "https://celestrak.org/SOCRATES/query.php?CATNR={id}&ORDER=MAXPROB&MAX=50&FORMAT=CSV",
-        "https://celestrak.org/SOCRATES/table-socrates.php?CATNR={id}&ORDER=MAXPROB&MAX=50&FORMAT=CSV",
+        "https://celestrak.org/SOCRATES/table-socrates.php?CATNR={id}&ORDER=MAXPROB&MAX=50",
     )
 
     fun loadCached() {
@@ -85,6 +84,11 @@ class ConjunctionRepo(private val ctx: Context, private val prefs: Prefs, privat
                 prefs.putString("soc_url", t)
                 return parse(r.body) to r.body
             }
+            if (r.code == 200 && r.body.contains("SOCRATES", true)) {
+                val list = parseHtml(r.body)
+                prefs.putString("soc_url", t)
+                return list to toCsv(list)
+            }
             if (r.code == 403 || r.code >= 500) {
                 prefs.putLong("celestrak_block_until", System.currentTimeMillis() + 2 * 3600_000L)
                 throw HttpException(r.code, "SOCRATES HTTP ${r.code}")
@@ -104,6 +108,42 @@ class ConjunctionRepo(private val ctx: Context, private val prefs: Prefs, privat
             )
         }.getOrNull()
     }.filter { it.tcaMs > System.currentTimeMillis() - 3600_000L }.sortedBy { it.tcaMs }
+
+    /**
+     * SOCRATES Plus search results page: each conjunction is two table rows —
+     * [buttons, id1, name1, dse1, TCA (rowspan 2), min range km, rel. speed km/s] then
+     * [buttons, id2, name2, dse2, max probability, dilution km].
+     */
+    fun parseHtml(html: String): List<Conjunction> {
+        val rows = Regex("<tr[^>]*>(.*?)</tr>", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE)).findAll(html).map { m ->
+            Regex("<td[^>]*>(.*?)</td>", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE)).findAll(m.groupValues[1])
+                .map { it.groupValues[1].replace(Regex("<[^>]+>"), "").replace("&amp;", "&").trim() }.toList()
+        }.toList()
+        val out = ArrayList<Conjunction>()
+        val tcaRe = Regex("""\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}""")
+        var i = 0
+        while (i < rows.size - 1) {
+            val a = rows[i]; val b = rows[i + 1]
+            if (a.size >= 7 && b.size >= 6 && a[1].toIntOrNull() != null && tcaRe.containsMatchIn(a[4]) && b[1].toIntOrNull() != null) {
+                runCatching {
+                    out += Conjunction(a[1].toInt(), cleanName(a[2]), b[1].toInt(), cleanName(b[2]), parseTime(a[4]),
+                        a[5].toDouble(), a[6].toDoubleOrNull() ?: 0.0, b[4].toDoubleOrNull() ?: 0.0, b[5].toDoubleOrNull() ?: 0.0,
+                        a[3].toDoubleOrNull() ?: 0.0, b[3].toDoubleOrNull() ?: 0.0)
+                }
+                i += 2
+            } else i++
+        }
+        return out.filter { it.tcaMs > System.currentTimeMillis() - 3600_000L }.sortedBy { it.tcaMs }
+    }
+
+    private fun toCsv(l: List<Conjunction>): String = buildString {
+        append("NORAD_CAT_ID_1,OBJECT_NAME_1,DSE_1,NORAD_CAT_ID_2,OBJECT_NAME_2,DSE_2,TCA,TCA_RANGE,TCA_RELATIVE_SPEED,MAX_PROB,DILUTION\n")
+        val f = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS").withZone(ZoneOffset.UTC)
+        l.forEach { c ->
+            append("${c.id1},\"${c.name1.replace("\"", "")}\",${c.dse1},${c.id2},\"${c.name2.replace("\"", "")}\",${c.dse2},")
+            append("${f.format(java.time.Instant.ofEpochMilli(c.tcaMs))},${c.rangeKm},${c.relSpeedKmS},${c.maxProb},${c.dilutionKm}\n")
+        }
+    }
 
     private fun cleanName(s: String) = s.replace(Regex("\\s*\\[.*?]\\s*$"), "").trim()
 
