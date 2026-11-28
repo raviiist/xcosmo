@@ -1,0 +1,52 @@
+name: feed
+
+# Nightly: writes the app's small feed (Gemini explainers in 10 languages, launch-schedule mirror,
+# remote config incl. the working SOCRATES URL) and publishes it with the privacy policy to GitHub Pages.
+# Needs: Settings → Pages → Source: GitHub Actions. Optional secret GEMINI_API_KEY.
+on:
+  schedule:
+    - cron: "41 20 * * *"      # 02:11 IST
+  workflow_dispatch:
+  push:
+    paths: ["server/**", "site/**", ".github/workflows/feed.yml"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Write feed
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+        run: python3 server/explainers.py 2>&1 | tee feed.log
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Keep log (branch ci-logs)
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+        run: bash .github/save-log.sh feed feed.log
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

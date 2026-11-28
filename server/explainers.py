@@ -1,0 +1,243 @@
+#!/usr/bin/env python3
+"""
+XCosmo nightly feed (runs on GitHub Actions, stdlib only).
+
+Writes site/feed/v1/:
+  config.json              remote switches for the app (e.g. the working SOCRATES query URL)
+  explainers.json          short explanations in 10 languages, written by Gemini from official data
+  launches-upcoming.json   mirror of Launch Library 2 (fallback when the API's free limit is reached)
+  launches-previous.json
+  status.json              what happened in this run (errors are listed, never hidden)
+
+Environment: GEMINI_API_KEY (optional — without it only config + mirrors are written),
+             GEMINI_MODEL (optional, default gemini-2.5-flash).
+"""
+import datetime as dt
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+OUT = os.path.join(os.path.dirname(__file__), "..", "site", "feed", "v1")
+UA = "XCosmo-feed/1.0 (GitHub Actions; raviiist/xcosmo)"
+LANGS = {"en": "English", "hi": "Hindi", "es": "Spanish", "fr": "French", "de": "German", "pt": "Portuguese (Brazil)",
+         "ru": "Russian", "ar": "Arabic", "zh": "Simplified Chinese", "ja": "Japanese"}
+status = {"generated": dt.datetime.now(dt.timezone.utc).isoformat(), "errors": [], "notes": []}
+
+
+def get(url, timeout=60):
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.status, r.read().decode("utf-8", "replace")
+
+
+def save(name, obj_or_text):
+    os.makedirs(OUT, exist_ok=True)
+    with open(os.path.join(OUT, name), "w", encoding="utf-8") as f:
+        if isinstance(obj_or_text, str):
+            f.write(obj_or_text)
+        else:
+            json.dump(obj_or_text, f, ensure_ascii=False, separators=(",", ":"))
+
+
+LIVE = "https://raviiist.github.io/xcosmo/feed/v1/"
+
+
+def load_previous(name):
+    """Yesterday's file: the published copy on GitHub Pages (the workspace starts empty every run)."""
+    p = os.path.join(OUT, name)
+    try:
+        with open(p, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        pass
+    try:
+        code, body = get(LIVE + name, timeout=30)
+        return json.loads(body) if code == 200 else None
+    except Exception:
+        return None
+
+
+# ---------------------------------------------------------------- SOCRATES URL probe
+def probe_socrates():
+    candidates = [
+        "https://celestrak.org/SOCRATES/query.php?CATNR={id}&ORDER=MAXPROB&MAX=50&FORMAT=CSV",
+        "https://celestrak.org/SOCRATES/table-socrates.php?CATNR={id}&ORDER=MAXPROB&MAX=50&FORMAT=CSV",
+        "https://celestrak.org/SOCRATES/query.php?CATNR={id}&ORDER=MAXPROB&MAX=50&FORMAT=csv",
+    ]
+    for c in candidates:
+        try:
+            code, body = get(c.replace("{id}", "25544"))
+            if code == 200 and body.lstrip().startswith("NORAD_CAT_ID_1"):
+                status["notes"].append("SOCRATES ok: " + c)
+                return c
+            status["notes"].append(f"SOCRATES candidate {c} -> HTTP {code}, starts {body[:40]!r}")
+        except urllib.error.HTTPError as e:
+            status["notes"].append(f"SOCRATES candidate {c} -> HTTP {e.code}")
+            if e.code in (403, 429) or e.code >= 500:
+                break   # respect CelesTrak: stop on refusals
+        except Exception as e:
+            status["notes"].append(f"SOCRATES candidate {c} -> {e}")
+        time.sleep(2)
+    status["errors"].append("SOCRATES: no candidate URL returned CSV")
+    return None
+
+
+# ---------------------------------------------------------------- Launch Library mirror
+def launches():
+    base = "https://ll.thespacedevs.com/2.3.0/launches/"
+    out = {}
+    for name, q in (("launches-upcoming.json", "upcoming/?limit=60&mode=normal&hide_recent_previous=true"),
+                    ("launches-previous.json", "previous/?limit=40&mode=normal")):
+        try:
+            code, body = get(base + q)
+            if code == 200:
+                save(name, body)
+                out[name] = json.loads(body)
+            else:
+                status["errors"].append(f"Launch Library {name}: HTTP {code}")
+        except Exception as e:
+            status["errors"].append(f"Launch Library {name}: {e}")
+        time.sleep(3)
+    return out.get("launches-upcoming.json", {}).get("results", [])
+
+
+# ---------------------------------------------------------------- sky events (same table as the app)
+SHOWERS = [("QUA", "Quadrantids", 1, 4, 110), ("LYR", "Lyrids", 4, 22, 18), ("ETA", "Eta Aquariids", 5, 6, 50),
+           ("SDA", "Southern Delta Aquariids", 7, 30, 25), ("PER", "Perseids", 8, 12, 100), ("DRA", "Draconids", 10, 8, 10),
+           ("ORI", "Orionids", 10, 21, 20), ("STA", "Southern Taurids", 11, 5, 5), ("NTA", "Northern Taurids", 11, 12, 5),
+           ("LEO", "Leonids", 11, 17, 15), ("GEM", "Geminids", 12, 14, 150), ("URS", "Ursids", 12, 22, 10)]
+ECLIPSES = [("2027-02-06", "solar", "Annular", "S America, Antarctica, W & S Africa"),
+            ("2027-02-20", "lunar", "Penumbral", "Americas, Europe, Africa, Asia"),
+            ("2027-07-18", "lunar", "Penumbral", "E Africa, Asia, Australia, Pacific"),
+            ("2027-08-02", "solar", "Total", "Africa, Europe, Middle East, W & S Asia; totality Spain, N Africa, Egypt, Arabia"),
+            ("2027-08-17", "lunar", "Penumbral", "Pacific, Americas"),
+            ("2028-01-12", "lunar", "Partial", "Americas, Europe, Africa"),
+            ("2028-01-26", "solar", "Annular", "E N America, C & S America, W Europe, NW Africa"),
+            ("2028-07-06", "lunar", "Partial", "Europe, Africa, Asia, Australia"),
+            ("2028-07-22", "solar", "Total", "SE Asia, East Indies, Australia, New Zealand"),
+            ("2028-12-31", "lunar", "Total", "Europe, Africa, Asia, Australia")]
+
+
+def sky_events(days=120):
+    today = dt.date.today()
+    items = []
+    for code, name, m, d, zhr in SHOWERS:
+        for y in (today.year, today.year + 1):
+            day = dt.date(y, m, d)
+            if 0 <= (day - today).days <= days:
+                items.append((f"event:met-{code}-{y}", f"{name} meteor shower peak around {day.isoformat()}, up to about {zhr} meteors per hour under dark skies (IMO)."))
+    for date, kind, typ, region in ECLIPSES:
+        day = dt.date.fromisoformat(date)
+        if 0 <= (day - today).days <= days * 2:
+            items.append((f"event:ecl-{date}", f"{typ} {kind} eclipse on {date}, visible from {region} (NASA Eclipse Web Site)."))
+    return items
+
+
+FAMOUS = [("obj:25544", "International Space Station (ISS), NORAD 25544, crewed station in ~420 km low Earth orbit, inclination 51.6°."),
+          ("obj:48274", "Chinese space station Tiangong (core module Tianhe), NORAD 48274, ~390 km orbit, inclination 41.5°."),
+          ("obj:20580", "Hubble Space Telescope, NORAD 20580, launched 1990, ~520 km orbit."),
+          ("obj:44804", "Cartosat-3, NORAD 44804, ISRO high-resolution Earth-observation satellite launched 2019 on PSLV-C47, sun-synchronous orbit.")]
+
+
+# ---------------------------------------------------------------- Gemini
+def gemini(prompt, key, model):
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={urllib.parse.quote(key)}"
+    body = json.dumps({
+        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0.3, "responseMimeType": "application/json", "maxOutputTokens": 16000},
+    }).encode()
+    req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json", "User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=180) as r:
+        data = json.loads(r.read().decode())
+    text = data["candidates"][0]["content"]["parts"][0]["text"]
+    return json.loads(text)
+
+
+def explain_batch(batch, key, models):
+    lang_list = ", ".join(f'"{k}" ({v})' for k, v in LANGS.items())
+    facts = "\n".join(f'- id "{i}": {f}' for i, f in batch)
+    prompt = (
+        "You write short, friendly explainers for XCosmo, a satellite-tracking app for the general public.\n"
+        "For EACH item below write 2-3 short sentences (max 60 words) explaining what it is and why it is interesting "
+        "or what to look for. Use ONLY the facts given plus well-established general knowledge; never invent dates, "
+        "numbers, names or outcomes. If unsure, stay general.\n"
+        f"Write every explainer in these languages: {lang_list}.\n"
+        'Return JSON: {"<id>": {"en": "...", "hi": "...", ...}, ...} with exactly the ids given.\n\nItems:\n' + facts)
+    last = None
+    for m in models:
+        for attempt in range(2):
+            try:
+                res = gemini(prompt, key, m)
+                return {k: {l: str(v.get(l, "")).strip() for l in LANGS} for k, v in res.items() if isinstance(v, dict) and k in dict(batch)}
+            except urllib.error.HTTPError as e:
+                last = f"{m}: HTTP {e.code}"
+                if e.code in (400, 404):
+                    break
+                time.sleep(20 * (attempt + 1))
+            except Exception as e:
+                last = f"{m}: {e}"
+                time.sleep(5)
+    status["errors"].append("Gemini batch failed: " + str(last))
+    return {}
+
+
+def main():
+    # 1. config
+    prev_cfg = load_previous("config.json") or {}
+    soc = probe_socrates() or prev_cfg.get("socratesUrl")
+    save("config.json", {"generated": status["generated"], "socratesUrl": soc or "", "notice": prev_cfg.get("notice", "")})
+
+    # 2. launches mirror
+    upcoming = launches()
+
+    # 3. explainers
+    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    prev = (load_previous("explainers.json") or {}).get("items", {})
+    items = {}
+    if not key:
+        status["notes"].append("GEMINI_API_KEY not set — explainers not refreshed")
+        old = load_previous("explainers.json")
+        if old:
+            save("explainers.json", old)
+    else:
+        models = [os.environ.get("GEMINI_MODEL", "").strip() or "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]
+        todo = []
+        now = dt.datetime.now(dt.timezone.utc)
+        for l in upcoming[:25]:
+            try:
+                net = dt.datetime.fromisoformat(l.get("net", "").replace("Z", "+00:00"))
+            except Exception:
+                continue
+            if (net - now).days > 14:
+                continue
+            mission = l.get("mission") or {}
+            orbit = (mission.get("orbit") or {}).get("name", "")
+            prov = (l.get("launch_service_provider") or {}).get("name", "")
+            rocket = ((l.get("rocket") or {}).get("configuration") or {}).get("full_name", "")
+            pad = ((l.get("pad") or {}).get("location") or {}).get("name", "")
+            desc = (mission.get("description") or "")[:600]
+            todo.append((f"launch:{l.get('id')}", f"Launch '{l.get('name')}' by {prov} on {rocket} from {pad}, NET {l.get('net')} UTC, "
+                                                 f"target orbit {orbit}. Mission description (Launch Library 2): {desc}"))
+        todo += sky_events() + FAMOUS
+        # reuse yesterday's text for items whose facts did not change
+        prev_facts = (load_previous("explainers.json") or {}).get("facts", {})
+        fresh = [(i, f) for i, f in todo if not (i in prev and prev_facts.get(i) == f)]
+        for i, f in todo:
+            if i in prev and prev_facts.get(i) == f:
+                items[i] = prev[i]
+        for b in range(0, len(fresh), 5):
+            items.update(explain_batch(fresh[b:b + 5], key, models))
+            time.sleep(6)
+        save("explainers.json", {"generated": status["generated"], "items": items, "facts": {i: f for i, f in todo if i in items}})
+        status["notes"].append(f"explainers: {len(items)} items ({len(fresh)} new)")
+    save("status.json", status)
+    print(json.dumps(status, indent=1))
+
+
+if __name__ == "__main__":
+    main()
+    sys.exit(0)
