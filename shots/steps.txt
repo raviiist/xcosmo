@@ -1,15 +1,16 @@
 == 1. first run
 == shot 01-language
-== tap 'English' at 172 961
+== NOT FOUND: 'English'
 == shot 02-welcome
-== tap 'NEXT' at 540 1526
+== NOT FOUND: 'NEXT'
 == shot 03-disclaimer
-== tap 'I understand' at 290 1146
-== tap 'NEXT' at 540 1289
+== NOT FOUND: 'I understand'
+== NOT FOUND: 'NEXT'
 == shot 04-location
-== tap 'CHOOSE LOCATION' at 574 862
+== NOT FOUND: 'CHOOSE LOCATION'
+== NOT FOUND: 'City, place or'
 == shot 05-city-search
-== NOT FOUND: 'Bengaluru'
+== NOT FOUND: 'ISTRAC Bengaluru'
 == shot 06-location-set
 == NOT FOUND: 'ENTER XCOSMO'
 == shot 10-orbit
@@ -28,6 +29,7 @@
 == 4. find
 == NOT FOUND: 'FIND'
 == shot 30-find
+== NOT FOUND: 'Name, NORAD number or launch ID'
 == shot 31-search-starlink
 == shot 32-search-iss
 == NOT FOUND: 'ISS (ZARYA)'
