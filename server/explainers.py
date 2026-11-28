@@ -82,7 +82,12 @@ def probe_socrates():
                 forms = _re.findall(r'<(?:input|select|option)[^>]*>', body)
                 status["notes"].append("SOCRATES page inputs: " + " ".join(forms)[:1500])
                 rows = _re.findall(r'<tr[^>]*>.*?</tr>', body, _re.S)
-                status["notes"].append("SOCRATES first rows: " + _re.sub(r"\s+", " ", " ".join(rows[:4]))[:2500])
+                status["notes"].append("SOCRATES data rows: " + _re.sub(r"\s+", " ", " ".join(rows[4:9]))[:5000])
+                try:
+                    _c, main_page = get("https://celestrak.org/SOCRATES/")
+                    status["notes"].append("SOCRATES main links: " + " | ".join(sorted(set(_re.findall(r'href="([^"]+)"', main_page))))[:2500])
+                except Exception as _e:
+                    status["notes"].append(f"SOCRATES main: {_e}")
         except urllib.error.HTTPError as e:
             status["notes"].append(f"SOCRATES candidate {c} -> HTTP {e.code}")
             if e.code in (403, 429) or e.code >= 500:
