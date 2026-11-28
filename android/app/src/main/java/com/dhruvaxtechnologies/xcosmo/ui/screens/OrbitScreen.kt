@@ -118,7 +118,6 @@ fun OrbitScreen(nav: Nav) {
         place?.let {
             val r = Astro.visibilityRadiusDeg(550.0, 10.0)
             GlobeHost.js("XCG.setObserver(${it.lat},${it.lon},$r)")
-            runCatching { Graph.passes.aboveNow(Observer(it.lat, it.lon, it.altM / 1000)) }
         }
     }
     LaunchedEffect(borders, rings) { GlobeHost.js("XCG.setBorders($borders);XCG.setRings($rings)") }
@@ -128,8 +127,8 @@ fun OrbitScreen(nav: Nav) {
     }
     LaunchedEffect(catVersion, place) {
         while (true) {
+            if (Graph.catalog.size > 0) place?.let { runCatching { Graph.passes.aboveNow(Observer(it.lat, it.lon, it.altM / 1000)) } }
             delay(60_000)
-            place?.let { runCatching { Graph.passes.aboveNow(Observer(it.lat, it.lon, it.altM / 1000)) } }
         }
     }
 

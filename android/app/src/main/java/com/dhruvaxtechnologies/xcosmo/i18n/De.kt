@@ -342,5 +342,11 @@ where_text=Dein Standort wird nur auf diesem Telefon genutzt, um zu berechnen, w
 where_to_look=Wohin schauen
 window=Zeitfenster
 years=Jahre
+always_above_section=Immer über dir (geostationär & hoch)
+always_above_hint=Diese Objekte gehen im Zeitfenster weder auf noch unter – sie stehen an deinem Himmel.
+always_above_count=%1 immer oben
+hide=Ausblenden
+show=Anzeigen
+some_sources_failed=Einige Quellen waren nicht erreichbar
 """)
 }

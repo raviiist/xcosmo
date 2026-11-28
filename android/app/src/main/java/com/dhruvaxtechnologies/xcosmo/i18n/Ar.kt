@@ -342,5 +342,11 @@ where_text=يُستخدم موقعك على هذا الهاتف فقط لحسا�
 where_to_look=أين تنظر
 window=النافذة
 years=السنوات
+always_above_section=فوقك دائمًا (ثابتة بالنسبة للأرض ومرتفعة)
+always_above_hint=هذه الأجسام لا تشرق ولا تغرب خلال النافذة — تبقى في سمائك.
+always_above_count=%1 فوقك دائمًا
+hide=إخفاء
+show=عرض
+some_sources_failed=تعذّر الوصول إلى بعض المصادر
 """)
 }

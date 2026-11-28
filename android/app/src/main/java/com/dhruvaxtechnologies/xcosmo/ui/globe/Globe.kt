@@ -99,6 +99,12 @@ object GlobeHost {
         w.isHorizontalScrollBarEnabled = false
         w.overScrollMode = WebView.OVER_SCROLL_NEVER
         w.addJavascriptInterface(GlobeBridge(this), "XC")
+        w.webChromeClient = object : android.webkit.WebChromeClient() {
+            override fun onConsoleMessage(m: android.webkit.ConsoleMessage): Boolean {
+                android.util.Log.i("XCGlobe", "${m.messageLevel()} ${m.message()} @${m.lineNumber()}")
+                return true
+            }
+        }
         w.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
                 loader.shouldInterceptRequest(request.url)

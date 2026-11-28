@@ -342,5 +342,11 @@ where_text=Tu ubicación solo se usa en este teléfono para calcular qué pasa p
 where_to_look=Hacia dónde mirar
 window=Ventana
 years=Años
+always_above_section=Siempre sobre ti (geoestacionarios y altos)
+always_above_hint=Estos objetos no salen ni se ponen en la ventana: permanecen en tu cielo.
+always_above_count=%1 siempre arriba
+hide=Ocultar
+show=Mostrar
+some_sources_failed=No se pudo acceder a algunas fuentes
 """)
 }

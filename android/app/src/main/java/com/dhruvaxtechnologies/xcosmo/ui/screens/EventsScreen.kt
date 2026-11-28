@@ -315,6 +315,7 @@ private fun DeepSpaceTab() {
             }
         }
         if (st.loading && st.approaches.isEmpty()) item { Loading(t("loading")) }
+        if (st.errors.isNotEmpty()) item { Text(t("some_sources_failed") + ": " + st.errors.joinToString("; ").take(300), style = MaterialTheme.typography.bodySmall, color = X.Amber, modifier = Modifier.padding(top = 6.dp)) }
         item { SectionHeader(t("close_approaches"), accent = X.Violet) }
         val upcoming = st.approaches.filter { it.timeMs >= now - 86400_000L }
         if (upcoming.isEmpty() && !st.loading) item { Text(t("none_listed"), color = X.TextDim) }

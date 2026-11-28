@@ -120,9 +120,12 @@ fun PassesScreen(nav: Nav) {
     }
     val refNow = state.query?.refMs ?: nowMs
     val nowJd = Astro.jdFromMillis(System.currentTimeMillis())
-    val current = items.filter { it.pass.aosJd <= nowJd && it.pass.losJd >= nowJd }
-    val upcoming = items.filter { it.pass.aosJd > nowJd }
-    val earlier = items.filter { it.pass.losJd < nowJd }.reversed()
+    val stationary = items.filter { it.pass.stationary }
+    var showStationary by remember { mutableStateOf(false) }
+    val moving = items.filter { !it.pass.stationary }
+    val current = moving.filter { it.pass.aosJd <= nowJd && it.pass.losJd >= nowJd }.sortedByDescending { it.pass.maxElDeg }
+    val upcoming = moving.filter { it.pass.aosJd > nowJd }.sortedBy { it.pass.aosJd }
+    val earlier = moving.filter { it.pass.losJd < nowJd }.sortedByDescending { it.pass.losJd }
 
     Column(Modifier.fillMaxSize()) {
         ScreenHeader(t("passes_title"), pl?.let { it.label + " · " + Fmt.latLon(it.lat, it.lon) } ?: t("no_location")) {
@@ -179,7 +182,8 @@ fun PassesScreen(nav: Nav) {
                     item {
                         Spacer(Modifier.height(10.dp))
                         Timeline(items, state.query?.refMs ?: refNow, before, after)
-                        Text(t("passes_summary", items.size.toString(), earlier.size.toString(), current.size.toString(), upcoming.size.toString()),
+                        Text(t("passes_summary", moving.size.toString(), earlier.size.toString(), current.size.toString(), upcoming.size.toString()) +
+                            if (stationary.isNotEmpty()) " · " + t("always_above_count", stationary.size.toString()) else "",
                             style = MaterialTheme.typography.bodySmall, color = X.TextDim, modifier = Modifier.padding(top = 6.dp))
                         Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             SourceChip(Sources.celestrakGp); SourceChip(Sources.sgp4, label = t("computed_on_phone"))
@@ -196,6 +200,15 @@ fun PassesScreen(nav: Nav) {
                     if (earlier.isNotEmpty()) {
                         item { SectionHeader(t("already_passed") + " · ${earlier.size}", accent = X.TextDim) }
                         items(earlier.take(1500), key = { "e" + it.pass.noradId + it.pass.aosJd }) { PassRow(it, nav) }
+                    }
+                    if (stationary.isNotEmpty()) {
+                        item {
+                            SectionHeader(t("always_above_section") + " · ${stationary.size}", accent = X.Violet) {
+                                TextButton(onClick = { showStationary = !showStationary }) { Text(if (showStationary) t("hide") else t("show")) }
+                            }
+                            Text(t("always_above_hint"), style = MaterialTheme.typography.bodySmall, color = X.TextDim)
+                        }
+                        if (showStationary) items(stationary.sortedByDescending { it.pass.maxElDeg }, key = { "s" + it.pass.noradId }) { PassRow(it, nav) }
                     }
                     if (items.isEmpty()) item { EmptyState(t("no_passes"), t("no_passes_text")) }
                 }

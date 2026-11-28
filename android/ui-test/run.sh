@@ -84,5 +84,6 @@ adb shell am force-stop $PKG; adb shell am start -W -n $PKG/.ui.MainActivity >/d
 log "8. hindi"
 tap "Settings"; tap "हिन्दी"; adb shell input keyevent KEYCODE_BACK; sleep 2; shot 70-hindi-orbit
 adb logcat -d > "$OUT/logcat.txt"
+grep "XCGlobe" "$OUT/logcat.txt" > "$OUT/globe-console.txt" || true
 grep -E "FATAL EXCEPTION|AndroidRuntime" -A 30 "$OUT/logcat.txt" > "$OUT/crash.txt" || echo "no crash" > "$OUT/crash.txt"
 log "done"; cat "$OUT/crash.txt" | head -40

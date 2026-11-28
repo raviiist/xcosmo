@@ -342,5 +342,11 @@ where_text=आपका स्थान केवल इसी फ़ोन प�
 where_to_look=कहाँ देखें
 window=समय-सीमा
 years=वर्ष
+always_above_section=हमेशा आपके ऊपर (भूस्थिर व ऊँची कक्षा)
+always_above_hint=ये वस्तुएँ इस अवधि में न उगती हैं न डूबती हैं — आपके आकाश में टिकी रहती हैं।
+always_above_count=%1 हमेशा ऊपर
+hide=छिपाएँ
+show=दिखाएँ
+some_sources_failed=कुछ स्रोतों तक पहुँच नहीं हो सकी
 """)
 }

@@ -342,5 +342,11 @@ where_text=Votre position est utilisée uniquement sur ce téléphone pour calcu
 where_to_look=Où regarder
 window=Fenêtre
 years=Années
+always_above_section=Toujours au-dessus de vous (géostationnaires et hauts)
+always_above_hint=Ces objets ne se lèvent ni ne se couchent pendant la fenêtre : ils restent dans votre ciel.
+always_above_count=%1 toujours au-dessus
+hide=Masquer
+show=Afficher
+some_sources_failed=Certaines sources sont injoignables
 """)
 }

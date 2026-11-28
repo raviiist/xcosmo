@@ -537,9 +537,11 @@ window.addEventListener('resize', resize);
 resize();
 
 const t0Boot = performance.now();
+let _frameRef = null;
 let statT = 0, timeT = 0;
 function frame() {
-  requestAnimationFrame(frame);
+  requestAnimationFrame(_frameRef);
+  if (canvas.clientWidth && (Math.abs(canvas.clientWidth * renderer.getPixelRatio() - canvas.width) > 2 || Math.abs(canvas.clientHeight * renderer.getPixelRatio() - canvas.height) > 2)) resize();
   const now = performance.now();
   const dtReal = now - lastReal; lastReal = now;
   if (!paused) {
@@ -641,5 +643,11 @@ window.XCG = {
   zoomTo(dist) { startFlight(camera.position.clone().normalize().multiplyScalar(dist)); },
 };
 
-frame();
+let frames = 0;
+const _frame = frame;
+_frameRef = frame;
+console.log('globe boot: webgl2=' + renderer.capabilities.isWebGL2 + ' size=' + window.innerWidth + 'x' + window.innerHeight + ' dpr=' + window.devicePixelRatio);
+window.addEventListener('error', e => console.log('globe error: ' + e.message));
+_frame();
+setTimeout(() => console.log('globe status: sats=' + sats.length + ' canvas=' + canvas.width + 'x' + canvas.height), 15000);
 try { bridge.onBoot(); } catch (e) {}

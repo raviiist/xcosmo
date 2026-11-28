@@ -342,5 +342,11 @@ where_text=你的位置只在本机用于计算哪些物体飞过上空。
 where_to_look=往哪里看
 window=时间窗口
 years=年份
+always_above_section=始终在你上空（地球静止与高轨）
+always_above_hint=这些物体在此时间窗口内不升不落——一直挂在你的天空中。
+always_above_count=%1 个始终在上空
+hide=隐藏
+show=显示
+some_sources_failed=部分数据源无法访问
 """)
 }

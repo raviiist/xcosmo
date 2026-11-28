@@ -348,5 +348,11 @@ where_text=Your location is used only on this phone to calculate what passes ove
 where_to_look=Where to look
 window=Window
 years=Years
+always_above_section=Always above you (geostationary & high)
+always_above_hint=These objects do not rise or set during the window — they hang in your sky.
+always_above_count=%1 always above
+hide=Hide
+show=Show
+some_sources_failed=Some sources could not be reached
 """)
 }

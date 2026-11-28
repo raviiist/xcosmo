@@ -342,5 +342,11 @@ where_text=現在地はこのスマホ上で上空の通過を計算するため
 where_to_look=どこを見るか
 window=期間
 years=年
+always_above_section=常に上空（静止軌道・高軌道）
+always_above_hint=これらの物体は期間中に昇り沈みせず、空にとどまっています。
+always_above_count=%1 個が常に上空
+hide=隠す
+show=表示
+some_sources_failed=一部のデータ元に接続できませんでした
 """)
 }

@@ -196,7 +196,27 @@ def explain_batch(batch, key, models):
     return {}
 
 
+def check_app_sources():
+    """Same URLs the app calls — so problems show up in status.json."""
+    d = (dt.date.today() - dt.timedelta(days=7)).isoformat()
+    urls = {
+        "jpl-cad": f"https://ssd-api.jpl.nasa.gov/cad.api?dist-max=0.05&date-min={d}&date-max=%2B60&sort=date&fullname=true&diameter=true",
+        "jpl-sentry": "https://ssd-api.jpl.nasa.gov/sentry.api",
+        "jpl-fireball": "https://ssd-api.jpl.nasa.gov/fireball.api?limit=25",
+        "jpl-comets": "https://ssd-api.jpl.nasa.gov/sbdb_query.api?fields=full_name,q,e,tp,M1&sb-kind=c&sb-cdata=" + urllib.parse.quote('{"AND":["q|LT|1.6"]}'),
+    }
+    for k, u in urls.items():
+        try:
+            code, body = get(u, timeout=60)
+            status["notes"].append(f"{k}: HTTP {code} {body[:160]!r}")
+        except urllib.error.HTTPError as e:
+            status["errors"].append(f"{k}: HTTP {e.code} {e.read()[:200]!r}")
+        except Exception as e:
+            status["errors"].append(f"{k}: {e}")
+
+
 def main():
+    check_app_sources()
     # 1. config
     prev_cfg = load_previous("config.json") or {}
     soc = probe_socrates() or prev_cfg.get("socratesUrl")
