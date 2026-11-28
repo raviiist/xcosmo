@@ -1,0 +1,244 @@
+package com.dhruvaxtechnologies.xcosmo.ui
+
+import android.Manifest
+import android.content.Intent
+import android.os.Build
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.RocketLaunch
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.TrackChanges
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dhruvaxtechnologies.xcosmo.Graph
+import com.dhruvaxtechnologies.xcosmo.alerts.Workers
+import com.dhruvaxtechnologies.xcosmo.i18n.LocalLang
+import com.dhruvaxtechnologies.xcosmo.i18n.t
+import com.dhruvaxtechnologies.xcosmo.orbit.Pass
+import com.dhruvaxtechnologies.xcosmo.ui.components.StarField
+import com.dhruvaxtechnologies.xcosmo.ui.screens.EventsScreen
+import com.dhruvaxtechnologies.xcosmo.ui.screens.FindScreen
+import com.dhruvaxtechnologies.xcosmo.ui.screens.LanguageScreen
+import com.dhruvaxtechnologies.xcosmo.ui.screens.LaunchDetailScreen
+import com.dhruvaxtechnologies.xcosmo.ui.screens.OnboardingScreen
+import com.dhruvaxtechnologies.xcosmo.ui.screens.OrbitScreen
+import com.dhruvaxtechnologies.xcosmo.ui.screens.PassDetailScreen
+import com.dhruvaxtechnologies.xcosmo.ui.screens.PassesScreen
+import com.dhruvaxtechnologies.xcosmo.ui.screens.SatelliteScreen
+import com.dhruvaxtechnologies.xcosmo.ui.screens.SettingsScreen
+import com.dhruvaxtechnologies.xcosmo.ui.screens.SkyViewScreen
+import com.dhruvaxtechnologies.xcosmo.ui.screens.SourcesScreen
+import com.dhruvaxtechnologies.xcosmo.ui.screens.StationsScreen
+import com.dhruvaxtechnologies.xcosmo.ui.screens.UnlockScreen
+import com.dhruvaxtechnologies.xcosmo.ui.screens.WatchScreen
+import com.dhruvaxtechnologies.xcosmo.ui.theme.X
+import com.dhruvaxtechnologies.xcosmo.ui.theme.XTheme
+import kotlinx.coroutines.launch
+
+enum class Tab { ORBIT, PASSES, FIND, WATCH, SPACE }
+
+sealed class Route {
+    data class Sat(val id: Int) : Route()
+    data class PassDetail(val pass: Pass) : Route()
+    data class Stations(val satId: Int?) : Route()
+    data class LaunchDetail(val id: String) : Route()
+    data class SkyView(val satId: Int?) : Route()
+    data object Settings : Route()
+    data object Unlock : Route()
+    data object Sources : Route()
+}
+
+/** App-wide navigation: bottom tabs + a stack of detail screens on top. */
+class Nav {
+    var tab by mutableStateOf(Tab.ORBIT)
+    val stack = mutableStateListOf<Route>()
+    /** Object to highlight on the globe when the Orbit tab opens. */
+    var globeFocus by mutableStateOf<Int?>(null)
+    fun push(r: Route) { stack.add(r) }
+    fun pop(): Boolean = if (stack.isNotEmpty()) { stack.removeAt(stack.lastIndex); true } else false
+    fun showOnGlobe(id: Int) { stack.clear(); globeFocus = id; tab = Tab.ORBIT }
+}
+
+class MainActivity : ComponentActivity() {
+    private val nav = Nav()
+    private val notifPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { Workers.replanSoon(this) }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
+        super.onCreate(savedInstanceState)
+        handleIntent(intent)
+        setContent {
+            val lang by Graph.prefs.language.collectAsStateWithLifecycle()
+            val onboarded by Graph.prefs.onboarded.collectAsStateWithLifecycle()
+            CompositionLocalProvider(
+                LocalLang provides lang.ifBlank { "en" },
+                LocalLayoutDirection provides if (lang == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr,
+            ) {
+                XTheme(lang) {
+                    Box(Modifier.fillMaxSize().background(X.Void)) {
+                        when {
+                            lang.isBlank() -> LanguageScreen(onDone = { Graph.prefs.setLanguage(it) })
+                            !onboarded -> OnboardingScreen(onDone = {
+                                Graph.prefs.setOnboarded(true)
+                                if (Build.VERSION.SDK_INT >= 33) notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                Workers.replanSoon(this@MainActivity)
+                            })
+                            else -> AppRoot(nav)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleIntent(intent)
+    }
+
+    private fun handleIntent(i: Intent?) {
+        val open = i?.getStringExtra("open") ?: return
+        when {
+            open.startsWith("sat:") -> open.removePrefix("sat:").toIntOrNull()?.let { nav.stack.clear(); nav.push(Route.Sat(it)) }
+            open.startsWith("launch:") -> { nav.stack.clear(); nav.tab = Tab.SPACE; nav.push(Route.LaunchDetail(open.removePrefix("launch:"))) }
+            open == "events" -> { nav.stack.clear(); nav.tab = Tab.SPACE }
+        }
+    }
+}
+
+@Composable
+fun AppRoot(nav: Nav) {
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    LaunchedEffect(Unit) {
+        // Refresh everything that is stale; each repo applies its own polite cache rules.
+        scope.launch { if (Graph.catalog.size == 0) Graph.catalog.loadFromDisk(); if (Graph.catalog.needsRefresh()) Graph.catalog.refresh() }
+        scope.launch { Graph.launches.load() }
+        scope.launch { Graph.feed.refresh() }
+        scope.launch { Graph.deep.load() }
+        scope.launch { if (Graph.fullAccess) Graph.watch.refresh() }
+    }
+    BackHandler(enabled = nav.stack.isNotEmpty() || nav.tab != Tab.ORBIT) {
+        if (!nav.pop()) nav.tab = Tab.ORBIT
+    }
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize()) {
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                AnimatedContent(nav.tab, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "tab") { tab ->
+                    Box(Modifier.fillMaxSize()) {
+                        if (tab != Tab.ORBIT) StarField()
+                        Box(Modifier.fillMaxSize().statusBarsPadding()) {
+                            when (tab) {
+                                Tab.ORBIT -> OrbitScreen(nav)
+                                Tab.PASSES -> PassesScreen(nav)
+                                Tab.FIND -> FindScreen(nav)
+                                Tab.WATCH -> WatchScreen(nav)
+                                Tab.SPACE -> EventsScreen(nav)
+                            }
+                        }
+                    }
+                }
+            }
+            BottomBar(nav)
+        }
+        // detail stack
+        val top = nav.stack.lastOrNull()
+        if (top != null) {
+            Box(Modifier.fillMaxSize()) {
+                StarField()
+                Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+                    when (top) {
+                        is Route.Sat -> SatelliteScreen(nav, top.id)
+                        is Route.PassDetail -> PassDetailScreen(nav, top.pass)
+                        is Route.Stations -> StationsScreen(nav, top.satId)
+                        is Route.LaunchDetail -> LaunchDetailScreen(nav, top.id)
+                        is Route.SkyView -> SkyViewScreen(nav, top.satId)
+                        Route.Settings -> SettingsScreen(nav)
+                        Route.Unlock -> UnlockScreen(nav)
+                        Route.Sources -> SourcesScreen(nav)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BottomBar(nav: Nav) {
+    val items = listOf(
+        Triple(Tab.ORBIT, Icons.Filled.Public, "tab_orbit"),
+        Triple(Tab.PASSES, Icons.Filled.TrackChanges, "tab_passes"),
+        Triple(Tab.FIND, Icons.Filled.Search, "tab_find"),
+        Triple(Tab.WATCH, Icons.Filled.Shield, "tab_watch"),
+        Triple(Tab.SPACE, Icons.Filled.RocketLaunch, "tab_space"),
+    )
+    Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(X.Deep.copy(alpha = 0.96f), X.Void))).navigationBarsPadding()) {
+        Box(Modifier.fillMaxWidth().height(1.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, X.Cyan.copy(alpha = 0.7f), X.Violet.copy(alpha = 0.7f), Color.Transparent))))
+        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            for ((tab, icon, key) in items) BarItem(icon, t(key), nav.tab == tab && nav.stack.isEmpty(), Modifier.weight(1f)) {
+                nav.stack.clear(); nav.tab = tab
+            }
+        }
+    }
+}
+
+@Composable
+private fun BarItem(icon: ImageVector, label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    Column(modifier.clickable(onClick = onClick).padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(contentAlignment = Alignment.Center) {
+            if (selected) Canvas(Modifier.size(38.dp)) {
+                drawCircle(Brush.radialGradient(listOf(X.Cyan.copy(alpha = 0.35f), Color.Transparent)), radius = size.minDimension / 2)
+                drawCircle(X.Cyan.copy(alpha = 0.6f), radius = size.minDimension / 2 - 2f, style = androidx.compose.ui.graphics.drawscope.Stroke(1.2f))
+                drawCircle(X.Cyan, radius = 2.5f, center = Offset(size.width / 2, 1.5f))
+            }
+            Icon(icon, label, tint = if (selected) X.Cyan else X.TextFaint, modifier = Modifier.size(22.dp))
+        }
+        Spacer(Modifier.height(2.dp))
+        Text(label.uppercase(), style = MaterialTheme.typography.labelSmall, color = if (selected) X.Cyan else X.TextFaint, maxLines = 1)
+    }
+}

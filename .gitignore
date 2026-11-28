@@ -1,0 +1,12 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+globe/node_modules/
+android/app/build/
+*.jks
+!android/signing/*.enc
+.DS_Store
+ui-shots/
+out/

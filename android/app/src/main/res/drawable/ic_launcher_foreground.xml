@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- planet core -->
+    <path android:fillColor="#FF0B2A3A" android:strokeColor="#FF3DF5FF" android:strokeWidth="1.6"
+        android:pathData="M54,54m-15,0a15,15 0,1 1,30 0a15,15 0,1 1,-30 0" />
+    <!-- X glyph -->
+    <path android:strokeColor="#FF3DF5FF" android:strokeWidth="3" android:strokeLineCap="round"
+        android:pathData="M47,47L61,61M61,47L47,61" />
+    <!-- tilted orbit rings -->
+    <group android:pivotX="54" android:pivotY="54" android:rotation="-28">
+        <path android:strokeColor="#FFC77DFF" android:strokeWidth="1.8" android:fillColor="#00000000"
+            android:pathData="M54,54m-29,0a29,10 0,1 1,58 0a29,10 0,1 1,-58 0" />
+    </group>
+    <group android:pivotX="54" android:pivotY="54" android:rotation="32">
+        <path android:strokeColor="#AA3DF5FF" android:strokeWidth="1.2" android:fillColor="#00000000"
+            android:pathData="M54,54m-25,0a25,7 0,1 1,50 0a25,7 0,1 1,-50 0" />
+    </group>
+    <!-- satellites -->
+    <path android:fillColor="#FFFFF35C" android:pathData="M80.5,41m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M31,66m-2,0a2,2 0,1 1,4 0a2,2 0,1 1,-4 0" />
+</vector>

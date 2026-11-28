@@ -1,0 +1,78 @@
+#!/bin/bash
+# Emulator smoke test for XCosmo: first-run flow, every tab, a satellite profile, settings.
+set -u
+PKG=com.dhruvaxtechnologies.xcosmo
+APK=android/app/build/outputs/apk/qa/app-qa.apk
+OUT=ui-shots
+T=android/ui-test
+mkdir -p "$OUT"
+log() { echo "== $*" | tee -a "$OUT/steps.txt"; }
+shot() { sleep "${2:-2.5}"; adb exec-out screencap -p > "$OUT/$1.png"; log "shot $1"; }
+dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1; }
+tap() {
+  dump
+  if P=$(python3 $T/find.py /tmp/ui.xml "$1" "${2:-0}"); then adb shell input tap $P; log "tap '$1' at $P"; sleep 1.5
+  else log "NOT FOUND: '$1'"; cp /tmp/ui.xml "$OUT/notfound-$(echo "$1" | tr -c 'A-Za-z0-9' '_').xml"; fi
+}
+type_text() { adb shell input text "$1"; sleep 2; }
+scroll_down() { adb shell input swipe 540 1700 540 700 350; sleep 1.2; }
+
+adb shell settings put global sysui_demo_allowed 1
+adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null
+adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 2130 >/dev/null
+adb logcat -c
+adb install -r "$APK" || { log "INSTALL FAILED"; exit 1; }
+adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS 2>/dev/null
+adb shell pm grant $PKG android.permission.ACCESS_FINE_LOCATION 2>/dev/null
+adb shell pm grant $PKG android.permission.ACCESS_COARSE_LOCATION 2>/dev/null
+
+log "1. first run"
+adb shell am start -W -n $PKG/.ui.MainActivity >/dev/null; shot 01-language 5
+tap "English"; shot 02-welcome
+tap "NEXT"; shot 03-disclaimer
+tap "I understand"; tap "NEXT"; shot 04-location
+tap "CHOOSE LOCATION"; sleep 1
+adb shell input text "Bengaluru"; sleep 5; shot 05-city-search
+tap "Bengaluru" 1; sleep 1; shot 06-location-set
+tap "ENTER XCOSMO"; sleep 40; shot 10-orbit 3
+log "2. globe interactions"
+tap "Filters"; shot 11-filters
+tap "Filters"
+adb shell input tap 540 1150; sleep 2; shot 12-globe-tap
+log "3. passes"
+tap "PASSES"; sleep 45; shot 20-passes 3
+scroll_down; shot 21-passes-list
+scroll_down; shot 22-passes-list2
+tap "ISS (ZARYA)"; shot 23-pass-detail 3
+adb shell input keyevent KEYCODE_BACK; sleep 1
+log "4. find"
+tap "FIND"; shot 30-find
+adb shell input tap 540 420; sleep 1
+type_text "STARLINK"; adb shell input keyevent KEYCODE_BACK; shot 31-search-starlink
+adb shell input keyevent KEYCODE_DEL; sleep 0.3
+for i in 1 2 3 4 5 6 7 8; do adb shell input keyevent KEYCODE_DEL; done
+type_text "ISS"; adb shell input keyevent KEYCODE_BACK; shot 32-search-iss
+tap "ISS (ZARYA)"; shot 33-sat-profile 6
+scroll_down; shot 34-sat-profile-2
+scroll_down; shot 35-sat-profile-3
+tap "PASS SCHEDULE OVER GROUND STATIONS"; shot 36-stations 8
+scroll_down; shot 37-stations-2
+adb shell input keyevent KEYCODE_BACK; sleep 1
+adb shell input keyevent KEYCODE_BACK; sleep 1
+log "5. watch + space"
+tap "WATCH"; shot 40-watch 5
+tap "SPACE"; shot 50-launches 8
+tap "Sky events"; shot 51-sky-events
+tap "Deep space"; shot 52-deep-space 4
+tap "Space weather"; shot 53-weather
+log "6. settings"
+tap "ORBIT"; sleep 3
+tap "Settings"; shot 60-settings
+scroll_down; shot 61-settings-2
+scroll_down; shot 62-settings-3
+adb shell input keyevent KEYCODE_BACK; sleep 1
+log "7. hindi"
+tap "Settings"; tap "हिन्दी"; adb shell input keyevent KEYCODE_BACK; sleep 2; shot 70-hindi-orbit
+adb logcat -d > "$OUT/logcat.txt"
+grep -E "FATAL EXCEPTION|AndroidRuntime" -A 30 "$OUT/logcat.txt" > "$OUT/crash.txt" || echo "no crash" > "$OUT/crash.txt"
+log "done"; cat "$OUT/crash.txt" | head -40

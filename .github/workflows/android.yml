@@ -1,0 +1,72 @@
+name: android
+
+# Builds the app on every change in android/ or globe/. Always: debug APK. With the secret
+# XC_SIGNING_PASSWORD: also the signed release APK + AAB (for Google Play). The upload key is stored
+# ENCRYPTED in android/signing/upload.jks.enc and only this secret can open it.
+# Download from the run's "Artifacts" section (XCosmo-builds).
+on:
+  push:
+    paths: ["android/**", "globe/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build the 3-D globe bundle
+        working-directory: globe
+        run: npm ci || npm install && npm run build
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Unit tests (orbit engine)
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew --no-daemon testDebugUnitTest 2>&1 | tee ../test.log
+      - name: Build
+        working-directory: android
+        env:
+          XC_SIGNING_PASSWORD: ${{ secrets.XC_SIGNING_PASSWORD }}
+        run: |
+          set -o pipefail
+          export PASS=$(printf %s "$XC_SIGNING_PASSWORD" | tr -d ' \r\n')
+          if [ -z "$PASS" ]; then
+            echo "No XC_SIGNING_PASSWORD secret - building the debug APK only"
+            ./gradlew --no-daemon assembleDebug 2>&1 | tee ../build.log
+            exit 0
+          fi
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in signing/upload.jks.enc -out "$RUNNER_TEMP/upload.jks" -pass env:PASS 2>/dev/null \
+            || { echo "::error::XC_SIGNING_PASSWORD is wrong (cannot open signing/upload.jks.enc)" | tee ../build.log; exit 1; }
+          ./gradlew --no-daemon assembleDebug assembleRelease bundleRelease \
+            -Pxc.storeFile="$RUNNER_TEMP/upload.jks" -Pxc.storePassword="$PASS" \
+            -Pxc.keyAlias=xcosmo -Pxc.keyPassword="$PASS" 2>&1 | tee ../build.log
+        shell: bash
+      - name: Name the files
+        if: success()
+        working-directory: android
+        run: |
+          V=$(grep -m1 'versionName' app/build.gradle.kts | sed 's/.*"\(.*\)".*/\1/')
+          mkdir -p ../out
+          for f in app/build/outputs/apk/debug/*.apk; do cp "$f" "../out/XCosmo-v$V-debug.apk"; done
+          for f in app/build/outputs/apk/release/*.apk; do [ -f "$f" ] && cp "$f" "../out/XCosmo-v$V-release.apk"; done
+          for f in app/build/outputs/bundle/release/*.aab; do [ -f "$f" ] && cp "$f" "../out/XCosmo-v$V.aab"; done
+          ls -la ../out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: XCosmo-builds
+          path: out/*
+          if-no-files-found: warn
+      - name: Keep log (branch ci-logs)
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+        run: bash .github/save-log.sh android test.log build.log
