@@ -43,6 +43,7 @@ object X {
     }
 }
 
+@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
 val Orbitron = FontFamily(
     Font(R.font.orbitron, FontWeight.Medium, variationSettings = FontVariation.Settings(FontVariation.weight(500))),
     Font(R.font.orbitron, FontWeight.Bold, variationSettings = FontVariation.Settings(FontVariation.weight(700))),

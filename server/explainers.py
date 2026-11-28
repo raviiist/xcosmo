@@ -75,6 +75,14 @@ def probe_socrates():
                 status["notes"].append("SOCRATES ok: " + c)
                 return c
             status["notes"].append(f"SOCRATES candidate {c} -> HTTP {code}, starts {body[:40]!r}")
+            if code == 200 and "<html" in body[:200].lower():
+                import re as _re
+                links = sorted(set(_re.findall(r'(?:href|action)="([^"]+)"', body)))
+                status["notes"].append("SOCRATES page links: " + " | ".join(l for l in links if "SOCRATES" in l or "csv" in l.lower() or "php" in l)[:1500])
+                forms = _re.findall(r'<(?:input|select|option)[^>]*>', body)
+                status["notes"].append("SOCRATES page inputs: " + " ".join(forms)[:1500])
+                rows = _re.findall(r'<tr[^>]*>.*?</tr>', body, _re.S)
+                status["notes"].append("SOCRATES first rows: " + _re.sub(r"\s+", " ", " ".join(rows[:4]))[:2500])
         except urllib.error.HTTPError as e:
             status["notes"].append(f"SOCRATES candidate {c} -> HTTP {e.code}")
             if e.code in (403, 429) or e.code >= 500:

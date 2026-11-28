@@ -328,7 +328,7 @@ fun GlowDivider(modifier: Modifier = Modifier, color: Color = X.Cyan) {
 }
 
 @Composable
-fun KeyValue(k: String, v: String, modifier: Modifier = Modifier, vColor: Color = X.Text) {
+fun KeyValue(k: String, v: String, vColor: Color = X.Text, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth().padding(vertical = 3.dp)) {
         Text(k, style = MaterialTheme.typography.bodyMedium, color = X.TextDim, modifier = Modifier.weight(0.45f))
         Text(v, style = MaterialTheme.typography.bodyMedium.copy(fontFamily = Mono), color = vColor, modifier = Modifier.weight(0.55f))
