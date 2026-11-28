@@ -1,14 +1,17 @@
-run: https://github.com/raviiist/xcosmo/actions/runs/46196475923
-time: Sat Nov 28 22:24:42 UTC 2026
+run: https://github.com/raviiist/xcosmo/actions/runs/46196773511
+time: Sat Nov 28 22:28:18 UTC 2026
 status: success
 {
- "generated": "2026-11-28T22:24:24.088292+00:00",
+ "generated": "2026-11-28T22:27:58.965841+00:00",
  "errors": [
   "SOCRATES: no candidate URL returned CSV"
  ],
  "notes": [
   "SOCRATES candidate https://celestrak.org/SOCRATES/query.php?CATNR={id}&ORDER=MAXPROB&MAX=50&FORMAT=CSV -> HTTP 404",
   "SOCRATES candidate https://celestrak.org/SOCRATES/table-socrates.php?CATNR={id}&ORDER=MAXPROB&MAX=50&FORMAT=CSV -> HTTP 200, starts '<!doctype html>\\r\\n\\r\\n<html>\\r\\n\\r\\n<head>\\r\\n\\r\\n<'",
+  "SOCRATES page links: /NORAD/archives/request.php | /NORAD/archives/sup-request.php | /NORAD/documentation/gp-data-formats.php | /NORAD/documentation/sup-gp-queries.php | /NORAD/elements/gp-statistics.php | /NORAD/elements/supplemental/supgp-statistics.php | /NORAD/elements/supplemental/table-rms.php?UNIQUE&WORSE-THAN=25 | /NORAD/elements/table-last.php?SPECIAL=impending | /SOCRATES/ | /SOCRATES/search.php | /SOCRATES/socrates-format.php | /satcat/boxscore.php | /satcat/launch-boxscore.php | /satcat/launchsites.php | /satcat/satcat-format.php | /satcat/search.php | /satcat/status.php | /usage-policy.php | /webmaster.php | https://celestrak.org/SOCRATES/ | socrates-format.php | table-socrates.php?CATNR=25544&ORDER=MAXPROB&MAX=50&FORMAT=CSV | table-socrates.php?CATNR=25544&ORDER=MINRANGE&MAX=50&FORMAT=CSV | table-socrates.php?CATNR=25544&ORDER=RELSPEED&MAX=50&FORMAT=CSV | table-socrates.php?CATNR=25544&ORDER=SSC&MAX=50&FORMAT=CSV | table-socrates.php?CATNR=25544&ORDER=TCA&MAX=50&FORMAT=CSV",
+  "SOCRATES page inputs: ",
+  "SOCRATES first rows: <tr><td class=center width=125><a href=\"/SOCRATES/\"><img border=0 src=\"/images/socrates.jpg\" width=79 height=125 valign=middle></a></td> <td width=400> <a href=\"/SOCRATES/\"><h1 class=center>SOCRATES Plus</h1></a> <h2 class=center>Search Results</h2></td> <td width=125> <img src=\"/images/CT-icon-256-t.png\" alt=\"CelesTrak\" height=100> </td></tr> <tr align=left><td> <p>Search parameters: <ul> <li>NORAD Catalog Number(s): 25544</li> <li>Order by Maximum Probability</li> <li>Return first 50 items</li> </ul> </p> </td></tr> <tr align=center><td> <p><i>Data current as of 2026 Nov 28 02:18:06 UTC</i></p> <p>Computation Interval: Start = 2026 Nov 28 03:00:00 UTC, Stop = 2026 Dec 05 03:00:00 UTC<br> Computation Threshold: 5.0 km<br> Considering: 16,930 Primaries, 33,019 Secondaries (176,278 Conjunctions)<br> <a href=\"/NORAD/elements/table-last.php?SPECIAL=impending\">12 SGP4 Propagation Errors</a><br> Computation run time: 14h 17m 39.331s</p> </td></tr> <tr class=header> <th rowspan=2>Data<br>&<br>Graphs</th> <th rowspan=2><a title=\"Resort NORAD Catalog Number &uarr;\" href=\"table-socrates.php?CATNR=25544&ORDER=SSC&MAX=50&FORMAT=CSV\">NORAD<br>Catalog<br>Number</a></th> <th rowspan=2 width=250>Name [Ops Status]</th> <th rowspan=2>Days<br>Since<br>Epoch</th> <th rowspan=2><a title=\"Resort TCA &uarr;\" href=\"table-socrates.php?CATNR=25544&ORDER=TCA&MAX=50&FORMAT=CSV\">TCA<br>(UTC)</a></th> <th><a title=\"Resort Min Range &uarr;\" href=\"table-socrates.php?CATNR=25544&ORDER=MINRANGE&MAX=50&FORMAT=CSV\">Min<br>Range<br>(km)</a></th> <th><a title=\"Resort Relative Speed &darr;\" href=\"table-socrates.php?CATNR=25544&ORDER=RELSPEED&MAX=50&FORMAT=CSV\">Relative<br>Speed<br>(km/sec)</a></th></tr>",
   "SOCRATES candidate https://celestrak.org/SOCRATES/query.php?CATNR={id}&ORDER=MAXPROB&MAX=50&FORMAT=csv -> HTTP 404",
   "GEMINI_API_KEY not set \u2014 explainers not refreshed"
  ]
