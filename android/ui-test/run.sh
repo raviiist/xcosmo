@@ -34,7 +34,7 @@ adb shell pm grant $PKG android.permission.ACCESS_FINE_LOCATION 2>/dev/null
 adb shell pm grant $PKG android.permission.ACCESS_COARSE_LOCATION 2>/dev/null
 
 log "1. first run"
-adb shell am start -W -n $PKG/.ui.MainActivity >/dev/null; sleep 8; dump; dismiss_anr; shot 01-language 2
+adb shell am start -W -n $PKG/.ui.MainActivity --ez xc_test_noglobe true >/dev/null; sleep 8; dump; dismiss_anr; shot 01-language 2
 tap "English"; shot 02-welcome
 tap "NEXT"; shot 03-disclaimer
 tap "I understand"; tap "NEXT"; shot 04-location
@@ -42,7 +42,7 @@ tap "CHOOSE LOCATION"; sleep 1
 tap "City, place or"; adb shell input text "Bengaluru"; sleep 6; shot 05-city-search
 adb shell input keyevent KEYCODE_BACK; sleep 1
 tap "ISTRAC Bengaluru"; sleep 1; shot 06-location-set
-tap "ENTER XCOSMO"; sleep 40; shot 10-orbit 3
+tap "ENTER XCOSMO"; sleep 60; shot 10-orbit 3
 log "2. globe interactions"
 tap "Filters"; shot 11-filters
 tap "Filters"
@@ -79,7 +79,9 @@ tap "Settings"; shot 60-settings
 scroll_down; shot 61-settings-2
 scroll_down; shot 62-settings-3
 adb shell input keyevent KEYCODE_BACK; sleep 1
-log "7. hindi"
+log "7. globe (WebGL on the emulator's software GPU — slow, just a look)"
+adb shell am force-stop $PKG; adb shell am start -W -n $PKG/.ui.MainActivity >/dev/null; sleep 60; shot 80-globe-live 2
+log "8. hindi"
 tap "Settings"; tap "हिन्दी"; adb shell input keyevent KEYCODE_BACK; sleep 2; shot 70-hindi-orbit
 adb logcat -d > "$OUT/logcat.txt"
 grep -E "FATAL EXCEPTION|AndroidRuntime" -A 30 "$OUT/logcat.txt" > "$OUT/crash.txt" || echo "no crash" > "$OUT/crash.txt"

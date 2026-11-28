@@ -26,7 +26,7 @@ const COL = {
 // ---------- renderer / scene ----------
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
 renderer.setClearColor(0x01020a, 1);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(45, 1, 0.01, 2000);
@@ -563,7 +563,7 @@ function frame() {
   // propagate a slice of objects each frame
   if (pointsObj && sats.length) {
     const fast = Math.abs(speed) > 30;
-    const batch = catchUp ? sats.length : (fast ? Math.min(sats.length, 6000) : Math.min(sats.length, 2500));
+    const batch = catchUp ? sats.length : (fast ? Math.min(sats.length, 3000) : Math.min(sats.length, 1200));
     catchUp = false;
     for (let k = 0; k < batch; k++) {
       updateSat(cursor, date);

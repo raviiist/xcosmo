@@ -112,6 +112,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         super.onCreate(savedInstanceState)
+        if (intent?.getBooleanExtra("xc_test_noglobe", false) == true) com.dhruvaxtechnologies.xcosmo.ui.globe.GlobeHost.disabledForTest = true
         handleIntent(intent)
         setContent {
             val lang by Graph.prefs.language.collectAsStateWithLifecycle()

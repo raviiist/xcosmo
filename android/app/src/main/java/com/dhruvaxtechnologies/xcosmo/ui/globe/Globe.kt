@@ -54,6 +54,8 @@ object GlobeHost {
     val error = MutableStateFlow<String?>(null)
     val simTimeMs = MutableStateFlow(System.currentTimeMillis())
     private var loadedVersion = -1
+    /** Set only by the emulator UI test (software GPU is too slow for WebGL). */
+    @Volatile var disabledForTest = false
 
     fun post(r: () -> Unit) { main.post(r) }
 
@@ -115,6 +117,7 @@ object GlobeHost {
 
 @Composable
 fun GlobeView(modifier: Modifier = Modifier) {
+    if (GlobeHost.disabledForTest) { androidx.compose.foundation.layout.Box(modifier); return }
     AndroidView(factory = { ctx -> GlobeHost.webView(ctx) }, modifier = modifier)
     DisposableEffect(Unit) {
         GlobeHost.resume()
