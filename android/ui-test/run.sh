@@ -41,7 +41,7 @@ tap "I understand"; tap "NEXT"; shot 04-location
 tap "CHOOSE LOCATION"; sleep 1
 tap "City, place or"; adb shell input text "Bengaluru"; sleep 6; shot 05-city-search
 adb shell input keyevent KEYCODE_BACK; sleep 1
-tap "ISTRAC Bengaluru"; sleep 1; shot 06-location-set
+tap "Karnataka"; sleep 1; shot 06-location-set
 tap "ENTER XCOSMO"; sleep 60; shot 10-orbit 3
 log "2. globe interactions"
 tap "Filters"; shot 11-filters
