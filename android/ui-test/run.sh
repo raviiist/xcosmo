@@ -9,8 +9,15 @@ mkdir -p "$OUT"
 log() { echo "== $*" | tee -a "$OUT/steps.txt"; }
 shot() { sleep "${2:-2.5}"; adb exec-out screencap -p > "$OUT/$1.png"; log "shot $1"; }
 dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1; }
+dismiss_anr() {  # emulator system dialogs ("Pixel Launcher isn't responding") — not our app
+  for i in 1 2 3; do
+    if grep -q "isn't responding" /tmp/ui.xml 2>/dev/null; then
+      P=$(python3 $T/find.py /tmp/ui.xml "Wait") && adb shell input tap $P && log "dismissed system ANR dialog"; sleep 2; dump
+    else break; fi
+  done
+}
 tap() {
-  dump
+  dump; dismiss_anr
   if P=$(python3 $T/find.py /tmp/ui.xml "$1" "${2:-0}"); then adb shell input tap $P; log "tap '$1' at $P"; sleep 1.5
   else log "NOT FOUND: '$1'"; cp /tmp/ui.xml "$OUT/notfound-$(echo "$1" | tr -c 'A-Za-z0-9' '_').xml"; fi
 }
@@ -27,7 +34,7 @@ adb shell pm grant $PKG android.permission.ACCESS_FINE_LOCATION 2>/dev/null
 adb shell pm grant $PKG android.permission.ACCESS_COARSE_LOCATION 2>/dev/null
 
 log "1. first run"
-adb shell am start -W -n $PKG/.ui.MainActivity >/dev/null; shot 01-language 5
+adb shell am start -W -n $PKG/.ui.MainActivity >/dev/null; sleep 8; dump; dismiss_anr; shot 01-language 2
 tap "English"; shot 02-welcome
 tap "NEXT"; shot 03-disclaimer
 tap "I understand"; tap "NEXT"; shot 04-location
