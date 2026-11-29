@@ -33,7 +33,9 @@ class Billing(private val context: Context, private val scope: CoroutineScope) :
     }
 
     private val sp = context.getSharedPreferences("xc_billing", Context.MODE_PRIVATE)
-    private val _unlocked = MutableStateFlow(sp.getBoolean("unlocked", false))
+    /** Developer edition (build type "devunlocked"): everything unlocked, no trial, no purchase needed. */
+    val devEdition: Boolean = com.dhruvaxtechnologies.xcosmo.BuildConfig.DEV_UNLOCK
+    private val _unlocked = MutableStateFlow(devEdition || sp.getBoolean("unlocked", false))
     val unlocked: StateFlow<Boolean> = _unlocked
     private val _price = MutableStateFlow<String?>(null)
     val price: StateFlow<String?> = _price
@@ -134,6 +136,7 @@ class Billing(private val context: Context, private val scope: CoroutineScope) :
     }
 
     private fun setUnlocked(v: Boolean) {
+        if (devEdition) { _unlocked.value = true; return }
         _unlocked.value = v
         sp.edit().putBoolean("unlocked", v).apply()
     }

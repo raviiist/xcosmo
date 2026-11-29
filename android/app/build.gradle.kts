@@ -27,6 +27,7 @@ android {
         buildConfigField("String", "PLAY_URL", cfgStr("PLAY_URL"))
         buildConfigField("String", "PRIVACY_URL", cfgStr("PRIVACY_URL"))
         buildConfigField("String", "SUPPORT_EMAIL", cfgStr("SUPPORT_EMAIL"))
+        buildConfigField("boolean", "DEV_UNLOCK", "false")
     }
 
     signingConfigs {
@@ -57,6 +58,17 @@ android {
         }
         debug {
             if (project.findProperty("xc.storeFile") != null) signingConfig = signingConfigs.getByName("release")
+        }
+        // Developer's own copy: release code, everything unlocked, no trial. Separate application ID
+        // (…xcosmo.dev) so it installs beside the Play version and can never be uploaded as the store app.
+        create("devunlocked") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+            buildConfigField("boolean", "DEV_UNLOCK", "true")
+            matchingFallbacks += listOf("release")
+            if (project.findProperty("xc.storeFile") != null) signingConfig = signingConfigs.getByName("release")
+            else signingConfig = signingConfigs.getByName("debug")
         }
     }
     compileOptions {

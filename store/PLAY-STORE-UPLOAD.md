@@ -1,12 +1,28 @@
-# XCosmo 1.0 — Google Play upload sheet
+# XCosmo 1.0 — Google Play upload kit
 
-Everything to type or choose in Play Console, in order. Upload file: **XCosmo-v1.0.aab** from
-GitHub → Actions → **android** → latest green run → Artifacts → `XCosmo-builds` (signed only after the
-`XC_SIGNING_PASSWORD` secret is set — see SETUP.md).
+Everything to upload, type or choose in Play Console, in order. All files are in this `store/` folder
+of the repo (https://github.com/raviiist/xcosmo/tree/main/store).
+
+## What is in the kit
+
+| Play Console field | File / value |
+|---|---|
+| App bundle (AAB) | `XCosmo-v1.0.aab` — GitHub → Actions → **android** → latest green run → Artifacts → `XCosmo-builds` (zip also has the signed release APK for sideload testing) |
+| App icon 512×512 PNG | `store/play-icon-512.png` |
+| Feature graphic 1024×500 | `store/feature-graphic-1024x500.png` |
+| Phone screenshots (8, 1080×1920, 9:16) | `store/screenshots/phone-01 … phone-08.png` (in upload order) |
+| App name, short + full description, release notes — 10 languages | `store/listings/<language>.txt` (en-US, hi-IN, es-ES, fr-FR, de-DE, pt-BR, ru-RU, ar, zh-CN, ja-JP) |
+| Privacy policy URL | https://raviiist.github.io/xcosmo/privacy.html |
+| Website (optional) | https://raviiist.github.io/xcosmo/ |
+| In-app product | `xcosmo_full_unlock` (section 3) |
+| Upload key | `xcosmo-upload.jks` (kept by you, never in the repo) — SHA-1 9A:A0:F9:51:71:E5:0B:AA:7C:EE:59:C2:3F:A4:CA:1C:9D:EF:E7:AD |
+
+Tablet / Chromebook / Wear screenshots: optional — leave empty (the app is phone-first; Play then
+simply does not feature it in the tablet section). Promo video: optional — leave empty.
 
 ## 0. Before you start
-- **Privacy policy:** https://raviiist.github.io/xcosmo/privacy.html (live once GitHub Pages is switched on, SETUP step 1).
-- **Developer e-mail:** one you read; it is shown on the store page and is the privacy contact.
+- Privacy policy page live: https://raviiist.github.io/xcosmo/privacy.html
+- Developer e-mail you read (shown on the store page; also the privacy contact). Phone number optional.
 
 ## 1. Create app
 | Field | Value |
@@ -17,101 +33,73 @@ GitHub → Actions → **android** → latest green run → Artifacts → `XCosm
 | Free or paid | Free (the unlock is an in-app purchase) |
 | Declarations | Tick Developer Program Policies + US export laws |
 
-## 2. Testing → Internal testing (first)
-1. Create release → accept **Play App Signing**.
+## 2. Testing → Closed testing (required for a personal account) → Production
+1. Create release → accept **Play App Signing** (Google keeps the app-signing key; you keep the upload key).
 2. Upload `XCosmo-v1.0.aab`. Release name `1.0 (1)`.
-3. Release notes (en-US): `First release of XCosmo: live 3-D globe of every satellite and debris object, passes over any place ±12 h, collision watch, ground-station schedules, launches and sky events in 10 languages.`
-4. Add your testers, roll out, install from the opt-in link.
-5. Personal developer account: a **closed test with ≥12 testers for 14 days** is required before production (same as your other apps).
+3. Release notes: paste the "RELEASE NOTES" block from each `store/listings/<lang>.txt` (en-US is enough; add others if you like).
+4. Personal developer account: **closed test with ≥ 12 testers for 14 continuous days** before you can apply for production. Add tester e-mails (or a Google Group), share the opt-in link, ask them to keep it installed.
+5. After 14 days: Dashboard → *Apply for production* → answer the short questionnaire (what testers did, feedback you got) → then Production → Create release → *Add from library* (same AAB).
 
 ## 3. Monetize → Products → In-app products
 | Field | Value |
 |---|---|
 | Product ID | `xcosmo_full_unlock` (must match exactly) |
 | Name | XCosmo Full Unlock |
-| Description | Passes of every object, collision watch, ground-station schedules, sky view and alerts. One payment. |
-| Price | your choice (e.g. ₹199–₹299). Set it, then **Activate**. |
+| Description | Passes of every object, collision watch, ground-station schedules, HPOP, exports, sky view and alerts. One payment. |
+| Price | your choice (e.g. ₹199–₹299) → **Activate** |
 
-Setup → **License testing** → add your Gmail so you can unlock for free while testing (this is the
-"free for me as developer" switch — nothing is hidden in the code).
+Setup → **License testing** → add your Gmail and testers so they can test the purchase without being charged.
+Payments profile: your merchant account must be set up (Settings → Payments profile) before the product can be activated.
 
-## 4. App content
+## 4. Policy → App content (answer every card)
 | Section | Answer |
 |---|---|
 | Privacy policy | https://raviiist.github.io/xcosmo/privacy.html |
-| Ads | No |
-| App access | All functionality is available without special access |
-| Content rating | Category *Reference, News, or Educational*. Answer **No** to violence, fear, sexuality, language, drugs, gambling. User interaction: No. Shares location: **No** (location never leaves the phone). Digital purchases: **Yes**. Expected: Everyone / PEGI 3 |
-| Target audience | 13–15, 16–17, 18+ (not designed for children) |
+| Ads | **No**, my app does not contain ads |
+| App access | All functionality is available without special access (no login) |
+| Content rating | Category **Reference, News, or Educational**. Violence, fear, sexuality, language, drugs, gambling, crude humour: **No**. Users interact / share content: **No**. Shares user location with others: **No**. Digital purchases: **Yes**. Expected result: Everyone / PEGI 3 / IARC 3+ |
+| Target audience | **13–15, 16–17, 18+** (not designed for children; do not tick under-13) |
+| Appeals to children? | No |
 | News app | No |
+| COVID-19 contact tracing | No |
 | Data safety | see below |
 | Government app | No |
-| Financial features / Health | None |
-| Foreground service, full-screen intent, exact alarm | Nothing to declare (`SCHEDULE_EXACT_ALARM` only up to Android 12, user-granted) |
+| Financial features | None |
+| Health | None |
+| Advertising ID | **No** (the app does not use the advertising ID) |
+| Foreground service / full-screen intent | Not used |
+| Exact alarms | Not declared (`SCHEDULE_EXACT_ALARM` only up to Android 12) |
+| Photo & video permissions | Not used (exports use the system Downloads folder, no storage permission) |
 
 **Data safety form**
-- Does your app collect or share user data? → **Yes** (only because a typed city name is sent to the geocoding service).
-- Location → **Approximate location**: Collected ✔, Shared ✘, *processed ephemerally* ✔, optional ✔, purpose **App functionality**.
-- Precise location: **not collected** (GPS is used only on the phone).
-- Everything else (personal info, photos/camera, contacts, app activity, device IDs …): **not collected**. The camera preview in Sky View is never stored or sent.
-- Encrypted in transit: **Yes**. Users can request deletion: not needed (nothing is stored) → choose "No" / "data is deleted automatically".
+- Does your app collect or share any of the required user data types? → **Yes** (only the city name you type for place search).
+- Is all collected data encrypted in transit? → **Yes**.
+- Do you provide a way to request deletion? → **No** (nothing is stored on a server; uninstalling deletes everything).
+- Data types:
+  - **Location → Approximate location**: Collected ✔ · Shared ✘ · Processed ephemerally ✔ · Optional ✔ · Purpose: **App functionality**. (A typed city name goes to Open-Meteo to find coordinates.)
+  - Precise location: **not collected** (GPS is used only on the phone and never leaves it).
+  - Personal info, financial info (purchases are handled by Google Play), health, messages, photos/videos (Sky View camera preview is never stored or sent), audio, files, calendar ("Add to calendar" only opens your calendar app), contacts, app activity, web browsing, app info & performance, device IDs: **not collected**.
 
-**Permissions shown to Google:** `ACCESS_FINE/COARSE_LOCATION` (passes over you), `CAMERA` (optional Sky View), `POST_NOTIFICATIONS` (alerts), `RECEIVE_BOOT_COMPLETED` (re-plan alerts after restart), `INTERNET`.
+**Permissions** Google will list: `ACCESS_FINE/COARSE_LOCATION` (passes over you), `CAMERA` (optional Sky View), `POST_NOTIFICATIONS` (alerts), `RECEIVE_BOOT_COMPLETED` (re-plan alerts after restart), `INTERNET`, `ACCESS_NETWORK_STATE`, `com.android.vending.BILLING`.
 
-## 5. Main store listing
-**Short description (en, 79 chars):**
-Every satellite & debris live: passes over you, collision alerts, launches.
+## 5. Grow → Store presence → Main store listing
+1. **Default (en-US):** copy App name, Short description, Full description from `store/listings/en-US.txt`.
+2. **Graphics:** app icon `play-icon-512.png`; feature graphic `feature-graphic-1024x500.png`; phone screenshots `screenshots/phone-01 … 08` in that order.
+3. **Translations:** *Manage translations → Add your own translation* → pick hi-IN, es-ES, fr-FR, de-DE, pt-BR, ru-RU, ar, zh-CN, ja-JP and paste each `store/listings/<code>.txt`. (Screenshots/graphics fall back to the default ones — that is fine.)
 
-**Full description (en):**
-XCosmo tracks everything orbiting the Earth — live, on a holographic 3-D globe that looks like it came from another civilisation.
-
-🛰 EVERY OBJECT, LIVE
-Thousands of active satellites, the ISS and Tiangong, rocket bodies and the big debris clouds, calculated on your phone with the standard SGP4 orbit model from official US Space Force orbit data (via CelesTrak). Filter LEO · MEO · GEO · HEO, satellites · debris · rocket bodies, or families like ISRO, Starlink, OneWeb, navigation and weather.
-
-⏱ WHAT PASSED OVER YOU — AND WHAT WILL
-Pick any place (GPS, a city or coordinates) and any time. XCosmo lists every object that passed or will pass within ±1, 6, 12 or 24 hours or the next 3 days: rise and set direction, highest elevation, duration, and whether you can see it with your own eyes. A time machine replays the sky ±12 h.
-
-🔎 INSTANT SEARCH
-Type "Starlink", "Cartosat" or a NORAD number and pick from suggestions as you type. Each object shows live position, speed and altitude, orbit details, owner and launch facts, and its next passes over you.
-
-📡 GROUND-STATION SCHEDULES
-AOS/LOS schedules over ISTRAC/ISRO stations (Bengaluru, Lucknow, Port Blair, Mauritius, Brunei, Biak …), worldwide stations, or your own — with a timeline chart and CSV export.
-
-🛡 COLLISION WATCH
-Pin satellites and XCosmo checks them against the whole public catalogue (CelesTrak SOCRATES): close approaches, miss distance, maximum probability — plus alerts for orbit changes and re-entries.
-
-🚀 LAUNCHES EVERY DAY
-Every launch worldwide with countdowns, missions, rockets, pads and alerts 30 minutes before lift-off. Filter Indian launches.
-
-☄️ SKY & DEEP SPACE
-Meteor showers with Moon and radiant height for your place, eclipses, asteroids passing Earth, comets, impact-risk watch, fireballs and space weather (Kp, solar flares).
-
-👁 SKY VIEW
-Point your phone at the sky to see where satellites are, with optional camera view.
-
-🌐 10 LANGUAGES
-English, हिन्दी, Español, Français, Deutsch, Português, Русский, العربية, 中文, 日本語.
-
-🔗 SOURCES ON EVERY NUMBER
-Tap any source chip to see where a value came from: CelesTrak, Launch Library 2, NASA/JPL, NOAA, IMO, NASA eclipse tables.
-
-Free for 10 days with everything. After that the live globe, ISS, launches and sky events stay free; unlock the rest once — no subscription, no ads, no account.
-
-Not for operational or safety-critical use.
-
-**Graphics**
-| Asset | File |
-|---|---|
-| App icon 512×512 | `store/play-icon-512.png` |
-| Feature graphic 1024×500 | `store/feature-graphic-1024x500.png` |
-| Phone screenshots (2–8) | Take on your phone: Orbit globe, globe with a selected satellite, Passes list, Pass detail sky plot, Find "Starlink", Satellite profile, Ground-station timeline, Launches. (The emulator test also saves screenshots in branch `ci-logs`, folder `shots/`, but real-phone ones look better.) |
-
-**Categorisation:** App category **Education** · Tags: Astronomy, Space, Education, Science.
+**Store settings:** App category **Education** (alternative: Tools) · Tags: Astronomy, Science, Education, Space · Contact e-mail · Website https://raviiist.github.io/xcosmo/ · External marketing: allowed.
 
 ## 6. Countries & rollout
-Production → Countries → India (+ any others) → promote the tested release → send for review.
+Production → Countries/regions → India (+ any others you want) → review → **Send for review**. Review usually takes a few days for a new app.
 
 ## 7. Every later update
-1. Bump `versionCode` and `versionName` in `android/app/build.gradle.kts`.
-2. Push → Actions builds a new AAB with the same upload key.
-3. Upload it to a new release.
+1. Bump `versionCode` (+1) and `versionName` in `android/app/build.gradle.kts`.
+2. Push → Actions builds a new signed AAB with the same upload key.
+3. Production (or testing track) → Create release → upload → release notes → roll out.
+
+## 8. Checks before you press "Send for review"
+- [ ] Install the release APK from the same Actions run on a real phone: globe renders, passes compute, purchase dialog opens (license tester).
+- [ ] 7 taps on the version line in Settings show the developer signature.
+- [ ] Privacy-policy link opens.
+- [ ] In-app product is **Active** and its ID is `xcosmo_full_unlock`.
+- [ ] All App content cards show a green tick.

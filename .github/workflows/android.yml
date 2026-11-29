@@ -46,7 +46,7 @@ jobs:
           fi
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in signing/upload.jks.enc -out "$RUNNER_TEMP/upload.jks" -pass env:PASS 2>/dev/null \
             || { echo "::error::XC_SIGNING_PASSWORD is wrong (cannot open signing/upload.jks.enc)" | tee ../build.log; exit 1; }
-          ./gradlew --no-daemon assembleDebug assembleRelease bundleRelease \
+          ./gradlew --no-daemon assembleDebug assembleRelease bundleRelease assembleDevunlocked \
             -Pxc.storeFile="$RUNNER_TEMP/upload.jks" -Pxc.storePassword="$PASS" \
             -Pxc.keyAlias=xcosmo -Pxc.keyPassword="$PASS" 2>&1 | tee ../build.log
         shell: bash
@@ -60,6 +60,27 @@ jobs:
           for f in app/build/outputs/apk/release/*.apk; do [ -f "$f" ] && cp "$f" "../out/XCosmo-v$V-release.apk"; done
           for f in app/build/outputs/bundle/release/*.aab; do [ -f "$f" ] && cp "$f" "../out/XCosmo-v$V.aab"; done
           ls -la ../out
+      - name: Developer edition (fully unlocked) — encrypted with the signing password
+        if: success()
+        working-directory: android
+        env:
+          XC_SIGNING_PASSWORD: ${{ secrets.XC_SIGNING_PASSWORD }}
+        run: |
+          PASS=$(printf %s "$XC_SIGNING_PASSWORD" | tr -d ' \r\n')
+          V=$(grep -m1 'versionName' app/build.gradle.kts | sed 's/.*"\(.*\)".*/\1/')
+          mkdir -p ../dev
+          for f in app/build/outputs/apk/devunlocked/*.apk; do
+            [ -f "$f" ] || continue
+            cp "$f" "../dev/XCosmo-v$V-DEV-unlocked.apk"
+            (cd ../dev && 7z a -tzip -mem=AES256 -p"$PASS" "XCosmo-v$V-DEV-unlocked.zip" "XCosmo-v$V-DEV-unlocked.apk" >/dev/null && rm "XCosmo-v$V-DEV-unlocked.apk")
+          done
+          ls -la ../dev || true
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: XCosmo-DEV-unlocked-encrypted
+          path: dev/*.zip
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:
           name: XCosmo-builds

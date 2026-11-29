@@ -1,0 +1,40 @@
+Language: pt-BR
+
+APP NAME (≤30):
+XCosmo: rastreador satélites
+
+SHORT DESCRIPTION (≤80):
+Satélites e detritos ao vivo: passagens, alertas de colisão e lançamentos.
+
+FULL DESCRIPTION (≤4000):
+O XCosmo acompanha ao vivo tudo o que orbita a Terra, em um globo holográfico 3D.
+
+🛰 CADA OBJETO, AO VIVO
+Milhares de satélites, a ISS e a Tiangong, estágios de foguete e nuvens de detritos, calculados no seu celular com o modelo padrão SGP4 a partir de dados orbitais oficiais (CelesTrak). Filtre LEO · MEO · GEO · HEO, satélites · detritos · foguetes, ou famílias como ISRO, Starlink, OneWeb, navegação e meteorologia. Toque num objeto para ver órbita, trilha e cobertura.
+
+⏱ O QUE PASSOU SOBRE VOCÊ — E O QUE VAI PASSAR
+Escolha qualquer lugar (GPS, cidade ou coordenadas) e horário: todas as passagens em ±1, 6, 12 ou 24 h ou nos próximos 3 dias, com direção, elevação máxima, duração e visibilidade a olho nu. Contagem regressiva, mapa do céu, adicionar à agenda e máquina do tempo de ±12 h.
+
+🔎 BUSCA + CARGA ÚTIL E MISSÃO
+Digite "Starlink", "Cartosat" ou um número NORAD. Posição ao vivo, elementos orbitais, TLE (copie com um toque), dono, lançamento — e o que ele carrega: carga útil, instrumentos, operador, fabricante e missão (Wikipédia/Wikidata, no seu idioma quando houver).
+
+🧮 ÓRBITA A PARTIR DE VETOR DE ESTADO (HPOP)
+Informe posição e velocidade ou elementos orbitais numa época (J2000, TEME ou ECEF). Um propagador numérico de alta precisão (gravidade EGM96 até 70×70, Sol e Lua, arrasto, pressão de radiação) calcula a órbita, a reentrada e as passagens e a desenha no globo.
+
+📡 ESTAÇÕES TERRENAS · 🛡 VIGILÂNCIA DE COLISÕES
+Horários AOS/LOS em estações da ISRO, do mundo ou suas. Fixe satélites e o XCosmo os compara com todo o catálogo público (CelesTrak SOCRATES): aproximações, distância e probabilidade, mais alertas de manobra e reentrada.
+
+🚀 LANÇAMENTOS · ☄️ CÉU · 🌞 CLIMA ESPACIAL
+Todos os lançamentos com contagem e alertas; chuvas de meteoros, eclipses, asteroides próximos, cometas, bólidos, índice Kp e erupções solares.
+
+📊 EXPORTE TUDO
+Salve ou compartilhe passagens, horários, dados orbitais, efemérides e lançamentos em Excel (.xlsx) ou CSV, ou uma captura do globo.
+
+👁 VISÃO DO CÉU · 🌐 10 IDIOMAS · 🔗 FONTE EM CADA NÚMERO
+
+Grátis por 10 dias com tudo. Depois o globo, a ISS, os lançamentos e os eventos do céu continuam grátis; desbloqueie o resto uma vez — sem assinatura, anúncios ou conta.
+
+Não se destina a uso operacional ou crítico para a segurança.
+
+RELEASE NOTES 1.0 (≤500):
+Novo: exportar para Excel/CSV/captura, informações de carga útil e missão, órbita HPOP a partir de vetor de estado, passagens e lançamentos na agenda, busca mais rápida.

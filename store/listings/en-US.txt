@@ -1,0 +1,44 @@
+Language: en-US
+
+APP NAME (≤30):
+XCosmo: Satellite Tracker
+
+SHORT DESCRIPTION (≤80):
+Every satellite & debris live: passes over you, collision alerts, launches.
+
+FULL DESCRIPTION (≤4000):
+XCosmo tracks everything orbiting the Earth — live, on a holographic 3-D globe.
+
+🛰 EVERY OBJECT, LIVE
+Thousands of satellites, the ISS and Tiangong, rocket bodies and debris clouds, computed on your phone with the standard SGP4 model from official orbit data (CelesTrak). Filter LEO · MEO · GEO · HEO, satellites · debris · rocket bodies, or families like ISRO, Starlink, OneWeb, navigation and weather. Tap any object to see its orbit, ground track and coverage.
+
+⏱ WHAT PASSED OVER YOU — AND WHAT WILL
+Pick any place (GPS, a city or coordinates) and any time: every pass within ±1, 6, 12 or 24 hours or the next 3 days, with rise/set direction, highest elevation, duration and naked-eye visibility. Live countdown, sky plot, add-to-calendar and a ±12 h time machine on the globe.
+
+🔎 SEARCH + PAYLOAD & MISSION
+Type "Starlink", "Cartosat" or a NORAD number. Each object shows live position, orbit elements, TLE (copy with one tap), owner and launch facts — and what it carries: payload, instruments, operator, manufacturer and mission (Wikipedia/Wikidata, in your language where available).
+
+🧮 ORBIT FROM A STATE VECTOR (HPOP)
+Enter position & velocity or orbital elements at an epoch (J2000, TEME or ECEF). A high-precision numerical propagator (EGM96 gravity up to 70×70, Sun & Moon, drag, solar radiation pressure) computes the orbit, re-entry, passes over you, and draws it on the globe.
+
+📡 GROUND-STATION SCHEDULES
+AOS/LOS schedules over ISTRAC/ISRO stations (Bengaluru, Lucknow, Port Blair, Mauritius, Brunei, Biak …), worldwide stations, or your own.
+
+🛡 COLLISION WATCH
+Pin satellites and XCosmo checks them against the whole public catalogue (CelesTrak SOCRATES): close approaches, miss distance, probability — plus alerts for orbit changes and re-entries.
+
+🚀 LAUNCHES · ☄️ SKY · 🌞 SPACE WEATHER
+Every launch worldwide with countdowns and alerts; meteor showers, eclipses, asteroids passing Earth, comets, fireballs, Kp index and solar flares.
+
+📊 EXPORT ANYTHING
+Save or share passes, schedules, orbit data, ephemerides, launches and more as Excel (.xlsx) or CSV — or a screenshot of the globe.
+
+👁 SKY VIEW · 🌐 10 LANGUAGES · 🔗 SOURCES ON EVERY NUMBER
+Point your phone at the sky to find satellites. English, हिन्दी, Español, Français, Deutsch, Português, Русский, العربية, 中文, 日本語. Every value links to its source.
+
+Free for 10 days with everything. After that the live globe, ISS, launches and sky events stay free; unlock the rest once — no subscription, no ads, no account.
+
+Not for operational or safety-critical use.
+
+RELEASE NOTES 1.0 (≤500):
+New: export to Excel/CSV/screenshot, payload & mission info, HPOP orbit from a state vector, add passes and launches to your calendar, faster search.

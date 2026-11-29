@@ -1,0 +1,40 @@
+Language: de-DE
+
+APP NAME (≤30):
+XCosmo: Satelliten-Tracker
+
+SHORT DESCRIPTION (≤80):
+Alle Satelliten & Trümmer live: Überflüge, Kollisionswarnungen, Starts.
+
+FULL DESCRIPTION (≤4000):
+XCosmo verfolgt alles, was die Erde umkreist — live auf einem holografischen 3D-Globus.
+
+🛰 JEDES OBJEKT, LIVE
+Tausende Satelliten, ISS und Tiangong, Raketenstufen und Trümmerwolken, auf dem Handy mit dem Standardmodell SGP4 aus offiziellen Bahndaten (CelesTrak) berechnet. Filter nach LEO · MEO · GEO · HEO, Satelliten · Trümmer · Raketenstufen oder Familien wie ISRO, Starlink, OneWeb, Navigation und Wetter. Antippen zeigt Bahn, Bodenspur und Abdeckung.
+
+⏱ WAS ÜBER DICH FLOG — UND FLIEGEN WIRD
+Beliebiger Ort (GPS, Stadt oder Koordinaten) und Zeitpunkt: alle Überflüge in ±1, 6, 12 oder 24 h oder den nächsten 3 Tagen mit Richtung, maximaler Höhe, Dauer und Sichtbarkeit mit bloßem Auge. Countdown, Himmelskarte, Kalendereintrag und ±12-h-Zeitmaschine.
+
+🔎 SUCHE + NUTZLAST & MISSION
+„Starlink“, „Cartosat“ oder eine NORAD-Nummer eingeben. Live-Position, Bahnelemente, TLE (mit einem Tipp kopieren), Eigentümer, Start — und was an Bord ist: Nutzlast, Instrumente, Betreiber, Hersteller und Mission (Wikipedia/Wikidata, wenn möglich in deiner Sprache).
+
+🧮 BAHN AUS ZUSTANDSVEKTOR (HPOP)
+Position und Geschwindigkeit oder Bahnelemente zu einer Epoche eingeben (J2000, TEME oder ECEF). Ein hochgenauer numerischer Propagator (EGM96 bis 70×70, Sonne & Mond, Luftwiderstand, Strahlungsdruck) berechnet Bahn, Wiedereintritt und Überflüge und zeigt sie auf dem Globus.
+
+📡 BODENSTATIONEN · 🛡 KOLLISIONSWACHE
+AOS/LOS-Pläne für ISRO-, weltweite oder eigene Stationen. Angepinnte Satelliten werden gegen den gesamten öffentlichen Katalog geprüft (CelesTrak SOCRATES): Annäherungen, Abstand, Wahrscheinlichkeit, dazu Warnungen bei Bahnänderungen und Wiedereintritt.
+
+🚀 STARTS · ☄️ HIMMEL · 🌞 WELTRAUMWETTER
+Alle Starts mit Countdown und Erinnerung; Meteorströme, Finsternisse, nahe Asteroiden, Kometen, Feuerkugeln, Kp-Index und Sonneneruptionen.
+
+📊 ALLES EXPORTIEREN
+Überflüge, Pläne, Bahndaten, Ephemeriden und Starts als Excel (.xlsx) oder CSV speichern oder teilen — oder einen Screenshot des Globus.
+
+👁 HIMMELSANSICHT · 🌐 10 SPRACHEN · 🔗 QUELLE ZU JEDEM WERT
+
+10 Tage alles gratis. Danach bleiben Globus, ISS, Starts und Himmelsereignisse kostenlos; den Rest einmalig freischalten — kein Abo, keine Werbung, kein Konto.
+
+Nicht für operative oder sicherheitskritische Zwecke.
+
+RELEASE NOTES 1.0 (≤500):
+Neu: Export als Excel/CSV/Screenshot, Nutzlast- und Missionsinfos, HPOP-Bahn aus Zustandsvektor, Überflüge und Starts in den Kalender, schnellere Suche.
