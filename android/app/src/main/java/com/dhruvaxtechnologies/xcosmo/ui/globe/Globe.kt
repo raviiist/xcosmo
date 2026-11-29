@@ -130,3 +130,46 @@ fun GlobeView(modifier: Modifier = Modifier) {
         onDispose { GlobeHost.pause() }
     }
 }
+
+/** Bridge for the small single-object orbit view. */
+class OrbitViewBridge(private val onBoot: () -> Unit) {
+    @JavascriptInterface fun onBoot() { Handler(Looper.getMainLooper()).post(onBoot) }
+    @JavascriptInterface fun onReady(count: String) {}
+    @JavascriptInterface fun onSelect(id: Int) {}
+    @JavascriptInterface fun onError(msg: String) { android.util.Log.w("XCOrbit", msg) }
+    @JavascriptInterface fun onTime(ms: String) {}
+    @JavascriptInterface fun onStats(json: String) {}
+}
+
+/**
+ * Earth with ONE object and its full orbit, ground track and coverage circle — used on the
+ * satellite page. (The main globe shows every object as dots; an orbit appears only for the
+ * object you select.) Separate small WebView, destroyed when the page closes.
+ */
+@SuppressLint("SetJavaScriptEnabled")
+@Composable
+fun SingleOrbitView(row: String, id: Int, observer: Pair<Double, Double>?, modifier: Modifier = Modifier) {
+    if (GlobeHost.disabledForTest) { androidx.compose.foundation.layout.Box(modifier); return }
+    AndroidView(modifier = modifier, factory = { ctx ->
+        val app = ctx.applicationContext
+        val loader = WebViewAssetLoader.Builder().addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(app)).build()
+        val w = WebView(ctx)
+        w.setBackgroundColor(Color.rgb(1, 2, 10))
+        w.settings.javaScriptEnabled = true
+        w.settings.allowFileAccess = false
+        w.settings.allowContentAccess = false
+        w.isVerticalScrollBarEnabled = false
+        w.overScrollMode = WebView.OVER_SCROLL_NEVER
+        w.addJavascriptInterface(OrbitViewBridge {
+            val obs = observer?.let { "XCG.setObserver(${it.first},${it.second},16);" } ?: ""
+            w.evaluateJavascript("try{XCG.loadRows([$row],$id);${obs}XCG.setRings(true);XCG.setAutoRotate(true);}catch(e){}", null)
+        }, "XC")
+        w.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
+                loader.shouldInterceptRequest(request.url)
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean = true
+        }
+        w.loadUrl("https://appassets.androidplatform.net/assets/globe/index.html")
+        w
+    }, onRelease = { it.destroy() })
+}

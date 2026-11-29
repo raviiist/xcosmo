@@ -348,5 +348,6 @@ always_above_count=%1 immer oben
 hide=Ausblenden
 show=Anzeigen
 some_sources_failed=Einige Quellen waren nicht erreichbar
+orbit_view_hint=Bahn dieses Objekts · ziehen zum Drehen, kneifen zum Zoomen · gelbe Linie = Bodenspur, Kreis = Sichtbarkeitsgebiet
 """)
 }

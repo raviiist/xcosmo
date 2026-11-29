@@ -348,5 +348,6 @@ always_above_count=%1 sempre acima
 hide=Ocultar
 show=Mostrar
 some_sources_failed=Algumas fontes não puderam ser acessadas
+orbit_view_hint=Órbita deste objeto · arraste para girar, pince para ampliar · traço amarelo = trilha no solo, círculo = área que o vê
 """)
 }

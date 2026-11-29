@@ -108,6 +108,13 @@ fun SatelliteScreen(nav: Nav, id: Int) {
                     .forEach { TagPill(it.replace("-", " "), X.Violet) }
                 if (id in pins) TagPill(t("pinned"), X.Yellow)
             }
+            // ---- orbit around Earth (this object only) ----
+            val row = remember(e) { Graph.catalog.globeRow(e) }
+            HudPanel(Modifier.fillMaxWidth().padding(top = 10.dp), accent = color, padding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
+                com.dhruvaxtechnologies.xcosmo.ui.globe.SingleOrbitView(row, id, place?.let { it.lat to it.lon },
+                    Modifier.fillMaxWidth().height(300.dp))
+                Text(t("orbit_view_hint"), style = MaterialTheme.typography.labelSmall, color = X.TextFaint, modifier = Modifier.padding(8.dp))
+            }
             // ---- live ----
             SectionHeader(t("live_now"), accent = X.Lime)
             HudPanel(Modifier.fillMaxWidth(), accent = X.Lime) {

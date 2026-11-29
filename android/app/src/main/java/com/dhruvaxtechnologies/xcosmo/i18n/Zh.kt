@@ -348,5 +348,6 @@ always_above_count=%1 个始终在上空
 hide=隐藏
 show=显示
 some_sources_failed=部分数据源无法访问
+orbit_view_hint=该物体的轨道 · 拖动旋转，双指缩放 · 黄色虚线 = 星下点轨迹，圆圈 = 可见区域
 """)
 }

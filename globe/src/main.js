@@ -338,7 +338,10 @@ function sendStats() {
 async function loadCatalog(url) {
   const res = await fetch(url, { cache: 'no-store' });
   if (!res.ok) throw new Error('catalog ' + res.status);
-  const rows = await res.json();   // [[id,name,objectId,epochIso,n,e,i,raan,argp,M,bstar,ndot,nddot,kind,groups],...]
+  buildFromRows(await res.json());
+}
+
+function buildFromRows(rows) {   // [[id,name,objectId,epochIso,n,e,i,raan,argp,M,bstar,ndot,nddot,kind,groups],...]
   const list = [];
   for (const r of rows) {
     try {
@@ -618,6 +621,19 @@ function frame() {
 
 // ---------- API for the app ----------
 window.XCG = {
+  // single-object view (satellite profile): Earth + this object's orbit, track and footprint
+  loadRows(rows, focusId) {
+    try { buildFromRows(rows); select(focusId, false); const s = sats.find(x => x.id === focusId);
+      if (s) { const pv = propagate(s.rec, new Date(simMs)); if (pv.position) { const r = Math.hypot(pv.position.x, pv.position.y, pv.position.z) / RE;
+        // look at the orbit from above its plane (tilted), so the whole ellipse is visible
+        const rp = new THREE.Vector3(pv.position.x, pv.position.y, pv.position.z).normalize();
+        const vv = new THREE.Vector3(pv.velocity.x, pv.velocity.y, pv.velocity.z);
+        const n = rp.clone().cross(vv).normalize();
+        camera.position.copy(n.multiplyScalar(0.8).add(rp.multiplyScalar(0.6)).normalize().multiplyScalar(Math.max(r * 2.9, 4.3))); } }
+      try { bridge.onReady(String(sats.length)); } catch (e) {}
+    } catch (e) { try { bridge.onError(String(e)); } catch (x) {} }
+  },
+  setAutoRotate(on) { controls.autoRotate = !!on; controls.autoRotateSpeed = 0.6; },
   load(url) { loadCatalog(url).then(() => { try { bridge.onReady(String(sats.length)); } catch (e) {} }).catch(e => { try { bridge.onError(String(e)); } catch (x) {} }); },
   setFilter(f) { Object.assign(filter, f); filter.onlyIds = f.onlyIds ? new Set(f.onlyIds) : (f.onlyIds === null ? null : filter.onlyIds); rebuildStyle(); },
   setPinned(ids) { pinned.clear(); (ids || []).forEach(i => pinned.add(i)); rebuildStyle(); },

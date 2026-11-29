@@ -354,5 +354,6 @@ always_above_count=%1 always above
 hide=Hide
 show=Show
 some_sources_failed=Some sources could not be reached
+orbit_view_hint=Orbit of this object · drag to turn, pinch to zoom · yellow dashes = ground track, circle = area that can see it
 """)
 }

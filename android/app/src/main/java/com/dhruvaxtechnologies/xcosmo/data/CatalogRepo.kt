@@ -275,23 +275,28 @@ class CatalogRepo(private val ctx: Context, private val prefs: Prefs) {
             arr.append('[')
             var first = true
             for (e in byId.values) {
-                val el = e.el
                 if (!first) arr.append(',')
                 first = false
-                val k = when (e.kind) { ObjectKind.DEBRIS -> "D"; ObjectKind.ROCKET_BODY -> "R"; ObjectKind.STATION -> "S"; else -> "P" }
-                arr.append('[').append(el.noradId).append(',').append(JSONObject.quote(el.name)).append(',')
-                    .append(JSONObject.quote(el.objectId)).append(',').append(JSONObject.quote(e.epochIso)).append(',')
-                    .append(el.meanMotionRevPerDay).append(',').append(el.eccentricity).append(',')
-                    .append(el.inclinationDeg).append(',').append(el.raanDeg).append(',').append(el.argPerigeeDeg).append(',')
-                    .append(el.meanAnomalyDeg).append(',').append(el.bstar).append(',').append(el.meanMotionDot).append(',')
-                    .append(el.meanMotionDdot).append(",\"").append(k).append("\",")
-                    .append(JSONObject.quote(e.groups.joinToString(" "))).append(']')
+                arr.append(globeRow(e))
             }
             arr.append(']')
             val tmp = File(globeFile.parentFile, "globe.tmp")
             tmp.writeText(arr.toString())
             tmp.renameTo(globeFile)
         }.onFailure { Log.w(TAG, "globe export failed", it) }
+    }
+
+    /** One object as the JSON row the 3-D globe understands. */
+    fun globeRow(e: CatalogEntry): String {
+        val el = e.el
+        val k = when (e.kind) { ObjectKind.DEBRIS -> "D"; ObjectKind.ROCKET_BODY -> "R"; ObjectKind.STATION -> "S"; else -> "P" }
+        return StringBuilder(200).append('[').append(el.noradId).append(',').append(JSONObject.quote(el.name)).append(',')
+            .append(JSONObject.quote(el.objectId)).append(',').append(JSONObject.quote(e.epochIso)).append(',')
+            .append(el.meanMotionRevPerDay).append(',').append(el.eccentricity).append(',')
+            .append(el.inclinationDeg).append(',').append(el.raanDeg).append(',').append(el.argPerigeeDeg).append(',')
+            .append(el.meanAnomalyDeg).append(',').append(el.bstar).append(',').append(el.meanMotionDot).append(',')
+            .append(el.meanMotionDdot).append(",\"").append(k).append("\",")
+            .append(JSONObject.quote(e.groups.joinToString(" "))).append(']').toString()
     }
 
     // ---------- search ----------

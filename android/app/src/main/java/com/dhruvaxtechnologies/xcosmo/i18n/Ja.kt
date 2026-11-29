@@ -348,5 +348,6 @@ always_above_count=%1 個が常に上空
 hide=隠す
 show=表示
 some_sources_failed=一部のデータ元に接続できませんでした
+orbit_view_hint=この物体の軌道 · ドラッグで回転、ピンチで拡大 · 黄色の破線 = 地上軌跡、円 = 見える範囲
 """)
 }

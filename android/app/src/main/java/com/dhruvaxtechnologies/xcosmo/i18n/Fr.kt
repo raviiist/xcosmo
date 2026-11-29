@@ -348,5 +348,6 @@ always_above_count=%1 toujours au-dessus
 hide=Masquer
 show=Afficher
 some_sources_failed=Certaines sources sont injoignables
+orbit_view_hint=Orbite de cet objet · glissez pour tourner, pincez pour zoomer · tirets jaunes = trace au sol, cercle = zone qui le voit
 """)
 }
