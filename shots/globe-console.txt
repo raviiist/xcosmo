@@ -1,2 +1,0 @@
-11-29 00:22:14.975  6932  6932 I XCGlobe : LOG globe boot: webgl2=true size=412x768 dpr=2.625 @4284
-11-29 00:22:32.135  6932  6932 I XCGlobe : LOG globe status: sats=19753 canvas=721x1344 @4284
