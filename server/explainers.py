@@ -155,15 +155,20 @@ FAMOUS = [("obj:25544", "International Space Station (ISS), NORAD 25544, crewed 
 
 
 # ---------------------------------------------------------------- Gemini
-def gemini(prompt, key, model):
+def gemini(prompt, key, model, fast=True):
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={urllib.parse.quote(key)}"
-    body = json.dumps({
-        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.3, "responseMimeType": "application/json", "maxOutputTokens": 16000},
-    }).encode()
+    cfg = {"temperature": 0.3, "responseMimeType": "application/json", "maxOutputTokens": 8192}
+    if fast:   # short factual text: no long "thinking" (keeps each call to seconds)
+        cfg["thinkingConfig"] = {"thinkingBudget": 0} if "2.5" in model else {"thinkingLevel": "low"}
+    body = json.dumps({"contents": [{"role": "user", "parts": [{"text": prompt}]}], "generationConfig": cfg}).encode()
     req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json", "User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=180) as r:
-        data = json.loads(r.read().decode())
+    try:
+        with urllib.request.urlopen(req, timeout=90) as r:
+            data = json.loads(r.read().decode())
+    except urllib.error.HTTPError as e:
+        if e.code == 400 and fast:
+            return gemini(prompt, key, model, fast=False)
+        raise
     text = data["candidates"][0]["content"]["parts"][0]["text"]
     return json.loads(text)
 
@@ -202,7 +207,7 @@ def explain_batch(batch, key, models):
         'Return JSON: {"<id>": {"en": "...", "hi": "...", ...}, ...} with exactly the ids given.\n\nItems:\n' + facts)
     last = None
     for m in models:
-        for attempt in range(2):
+        for attempt in range(2 if m == models[0] else 1):
             try:
                 res = gemini(prompt, key, m)
                 return {k: {l: str(v.get(l, "")).strip() for l in LANGS} for k, v in res.items() if isinstance(v, dict) and k in dict(batch)}
@@ -211,7 +216,7 @@ def explain_batch(batch, key, models):
                 status["notes"].append("Gemini " + last)
                 if e.code in (400, 404):
                     break
-                time.sleep(20 * (attempt + 1))
+                time.sleep(15)
             except Exception as e:
                 last = f"{m}: {e}"
                 time.sleep(5)
@@ -289,9 +294,13 @@ def main():
         for i, f in todo:
             if i in prev and prev_facts.get(i) == f:
                 items[i] = prev[i]
-        for b in range(0, len(fresh), 5):
-            items.update(explain_batch(fresh[b:b + 5], key, models))
-            time.sleep(6)
+        t_start = time.time()
+        for b in range(0, len(fresh), 3):
+            if time.time() - t_start > 15 * 60:
+                status["errors"].append("explainers: time budget used, rest tomorrow")
+                break
+            items.update(explain_batch(fresh[b:b + 3], key, models))
+            time.sleep(4)
         save("explainers.json", {"generated": status["generated"], "items": items, "facts": {i: f for i, f in todo if i in items}})
         status["notes"].append(f"explainers: {len(items)} items ({len(fresh)} new)")
     save("status.json", status)
