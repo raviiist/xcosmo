@@ -1,65 +1,91 @@
 == 1. first run
+== dismissed system ANR dialog
 == shot 01-language
+== dismissed system ANR dialog
 == tap 'English' at 172 961
 == shot 02-welcome
+== dismissed system ANR dialog
 == tap 'NEXT' at 540 1526
 == shot 03-disclaimer
+== dismissed system ANR dialog
 == tap 'I understand' at 290 1146
+== dismissed system ANR dialog
 == tap 'NEXT' at 540 1289
 == shot 04-location
+== dismissed system ANR dialog
 == tap 'CHOOSE LOCATION' at 574 862
+== dismissed system ANR dialog
 == tap 'City, place or' at 421 818
 == shot 05-city-search
-== tap '12.9700, 77.5900' at 397 1294
+== dismissed system ANR dialog
+== NOT FOUND: '12.9700, 77.5900'
 == shot 06-location-set
-== tap 'ENTER XCOSMO' at 540 1134
+== dismissed system ANR dialog
+== NOT FOUND: 'ENTER XCOSMO'
 == shot 10-orbit
 == 2. globe interactions
-== tap 'Filters' at 728 218
+== dismissed system ANR dialog
+== NOT FOUND: 'Filters'
 == shot 11-filters
-== tap 'Filters' at 728 218
+== dismissed system ANR dialog
+== NOT FOUND: 'Filters'
 == shot 12-globe-tap
 == 3. passes
-== tap 'PASSES' at 324 2272
+== dismissed system ANR dialog
+== NOT FOUND: 'PASSES'
 == shot 20-passes
 == shot 21-passes-list
 == shot 22-passes-list2
+== dismissed system ANR dialog
 == NOT FOUND: 'ISS (ZARYA)'
 == shot 23-pass-detail
 == 4. find
-== tap 'FIND' at 540 2272
+== dismissed system ANR dialog
+== NOT FOUND: 'FIND'
 == shot 30-find
-== tap 'Name, NORAD number or launch ID' at 483 354
+== dismissed system ANR dialog
+== NOT FOUND: 'Name, NORAD number or launch ID'
 == shot 31-search-starlink
 == shot 32-search-iss
-== tap 'ISS (ZARYA)' at 137 1110
+== dismissed system ANR dialog
+== NOT FOUND: 'ISS (ZARYA)'
 == shot 33-sat-profile
 == shot 34-sat-profile-2
 == shot 35-sat-profile-3
-== tap 'PASS SCHEDULE OVER GROUND STATIONS' at 540 643
+== dismissed system ANR dialog
+== NOT FOUND: 'PASS SCHEDULE OVER GROUND STATIONS'
 == shot 36-stations
 == shot 37-stations-2
 == 5. watch + space
-== tap 'WATCH' at 756 2272
+== dismissed system ANR dialog
+== NOT FOUND: 'WATCH'
 == shot 40-watch
-== tap 'SPACE' at 972 2272
+== dismissed system ANR dialog
+== NOT FOUND: 'SPACE'
 == shot 50-launches
-== tap 'Sky events' at 454 335
+== dismissed system ANR dialog
+== NOT FOUND: 'Sky events'
 == shot 51-sky-events
-== tap 'Deep space' at 747 335
+== dismissed system ANR dialog
+== NOT FOUND: 'Deep space'
 == shot 52-deep-space
-== tap 'Space weather' at 1016 335
+== dismissed system ANR dialog
+== NOT FOUND: 'Space weather'
 == shot 53-weather
 == 6. settings
-== tap 'ORBIT' at 108 2272
-== tap 'Settings' at 980 218
+== dismissed system ANR dialog
+== NOT FOUND: 'ORBIT'
+== dismissed system ANR dialog
+== NOT FOUND: 'Settings'
 == shot 60-settings
 == shot 61-settings-2
 == shot 62-settings-3
 == 7. globe (WebGL on the emulator's software GPU — slow, just a look)
 == shot 80-globe-live
 == 8. hindi
-== tap 'Settings' at 980 218
-== tap 'हिन्दी' at 362 435
+== dismissed system ANR dialog
+== NOT FOUND: 'Settings'
+== dismissed system ANR dialog
+== NOT FOUND: 'हिन्दी'
 == shot 70-hindi-orbit
 == done
