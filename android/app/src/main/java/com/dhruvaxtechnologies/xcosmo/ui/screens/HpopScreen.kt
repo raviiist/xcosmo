@@ -106,6 +106,7 @@ fun HpopScreen(nav: Nav) {
     var showForces by remember { mutableStateOf(false) }
     var localErr by remember { mutableStateOf<String?>(null) }
 
+    val sNoData = t("no_data_yet"); val sPasteFail = t("hpop_paste_fail"); val sBadEpoch = t("hpop_bad_epoch"); val sBadNum = t("hpop_bad_numbers")
     fun setVals(v: List<Double>) { for (i in 0..5) vals[i] = fmtInput(v[i]) }
 
     Column(Modifier.fillMaxSize()) {
@@ -119,7 +120,7 @@ fun HpopScreen(nav: Nav) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 HudChip(t("hpop_ex_iss"), false, {
                     val e = Graph.catalog.get(25544)
-                    if (e == null) { localErr = t("no_data_yet"); return@HudChip }
+                    if (e == null) { localErr = sNoData; return@HudChip }
                     val now = System.currentTimeMillis()
                     val r = DoubleArray(3); val v = DoubleArray(3)
                     if (Sgp4(e.el).propagateJd(Astro.jdFromMillis(now), r, v)) {
@@ -186,7 +187,7 @@ fun HpopScreen(nav: Nav) {
                     val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                     val txt = cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(ctx)?.toString().orEmpty()
                     val nums = Regex("[-+]?\\d*\\.?\\d+(?:[eEdD][-+]?\\d+)?").findAll(txt).mapNotNull { num(it.value) }.toList()
-                    if (nums.size >= 6) { setVals(nums.takeLast(6)); compareId = null } else localErr = t("hpop_paste_fail")
+                    if (nums.size >= 6) { setVals(nums.takeLast(6)); compareId = null } else localErr = sPasteFail
                 }, X.Yellow)
             }
 
@@ -238,9 +239,9 @@ fun HpopScreen(nav: Nav) {
                 val v = vals.map { num(it) }
                 val fm = ForceModel(deg, sunMoon, drag, srp, num(mass) ?: 1000.0, num(ad) ?: 10.0, num(cd) ?: 2.2, num(asr) ?: 10.0, num(cr) ?: 1.3)
                 when {
-                    ep == null -> localErr = t("hpop_bad_epoch")
-                    v.any { it == null } -> localErr = t("hpop_bad_numbers")
-                    fm.massKg <= 0 -> localErr = t("hpop_bad_numbers")
+                    ep == null -> localErr = sBadEpoch
+                    v.any { it == null } -> localErr = sBadNum
+                    fm.massKg <= 0 -> localErr = sBadNum
                     else -> HpopService.run(ctx, HpopInput(name.ifBlank { "My object" }, ep, frame, cart, v.map { it!! }, mean, fm, back, fwd))
                 }
             }, Modifier.fillMaxWidth())
