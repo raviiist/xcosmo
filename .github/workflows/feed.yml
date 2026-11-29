@@ -33,6 +33,8 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
         run: python3 server/explainers.py 2>&1 | tee feed.log
+      - name: Certificate chain of JPL (diagnostic)
+        run: echo | openssl s_client -connect ssd-api.jpl.nasa.gov:443 -servername ssd-api.jpl.nasa.gov -showcerts 2>&1 | grep -E "s:|i:|Verify" | tee -a feed.log
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

@@ -66,21 +66,20 @@ class DeepSpaceRepo(private val ctx: Context) {
         val f = File(dir, "cad.json")
         if (!force && f.exists() && System.currentTimeMillis() - f.lastModified() < 3 * 3600_000L) return@withContext
         state.value = state.value.copy(loading = true)
-        val errs = ArrayList<String>()
+        val errs: MutableList<String> = java.util.Collections.synchronizedList(ArrayList())
         val from = LocalDate.now(ZoneOffset.UTC).minusDays(7)
+        // JPL's SSD APIs allow only one request at a time per client, so call them one after another.
         coroutineScope {
-            val jobs = listOf(
-                async { fetch("cad.json", "https://ssd-api.jpl.nasa.gov/cad.api?dist-max=0.05&date-min=$from&date-max=%2B60&sort=date&fullname=true&diameter=true", errs) },
-                async { fetch("sentry.json", "https://ssd-api.jpl.nasa.gov/sentry.api", errs) },
-                async { fetch("fireball.json", "https://ssd-api.jpl.nasa.gov/fireball.api?limit=25", errs) },
-                async {
-                    val cdata = URLEncoder.encode("{\"AND\":[\"q|LT|1.6\"]}", "UTF-8")
-                    fetch("comets.json", "https://ssd-api.jpl.nasa.gov/sbdb_query.api?fields=full_name,q,e,tp,M1&sb-kind=c&sb-cdata=$cdata", errs)
-                },
+            val noaa = listOf(
                 async { fetch("kp.json", "https://services.swpc.noaa.gov/json/planetary_k_index_1m.json", errs) },
                 async { fetch("flares.json", "https://services.swpc.noaa.gov/json/goes/primary/xray-flares-7-day.json", errs) },
             )
-            jobs.forEach { it.await() }
+            fetch("cad.json", "https://ssd-api.jpl.nasa.gov/cad.api?dist-max=0.05&date-min=$from&date-max=%2B60&sort=date&fullname=true&diameter=true", errs)
+            fetch("sentry.json", "https://ssd-api.jpl.nasa.gov/sentry.api", errs)
+            fetch("fireball.json", "https://ssd-api.jpl.nasa.gov/fireball.api?limit=25", errs)
+            val cdata = URLEncoder.encode("{\"AND\":[\"q|LT|1.6\"]}", "UTF-8")
+            fetch("comets.json", "https://ssd-api.jpl.nasa.gov/sbdb_query.api?fields=full_name,q,e,tp,M1&sb-kind=c&sb-cdata=$cdata", errs)
+            noaa.forEach { it.await() }
         }
         publish()
         state.value = state.value.copy(loading = false, errors = errs)
@@ -89,8 +88,16 @@ class DeepSpaceRepo(private val ctx: Context) {
     private suspend fun fetch(file: String, url: String, errs: MutableList<String>) {
         try {
             val r = Net.get(url, timeoutMs = 45000)
-            if (r.code == 200 && r.body.isNotBlank()) File(dir, file).writeText(r.body) else errs += "$file: HTTP ${r.code}"
-        } catch (e: Exception) { errs += "$file: ${e.message}" }
+            if (r.code == 200 && r.body.isNotBlank()) { File(dir, file).writeText(r.body); return }
+        } catch (_: Exception) { }
+        // Fallback: the copy our nightly job saves (JPL's certificate chain is rejected by some Android versions).
+        if (url.contains("jpl.nasa.gov") && com.dhruvaxtechnologies.xcosmo.BuildConfig.FEED_BASE_URL.isNotBlank()) {
+            try {
+                val m = Net.get(com.dhruvaxtechnologies.xcosmo.BuildConfig.FEED_BASE_URL + "deep-" + file.removeSuffix(".json").let { if (it == "comets") "comets" else it } + ".json")
+                if (m.code == 200 && m.body.isNotBlank()) { File(dir, file).writeText(m.body); return }
+            } catch (_: Exception) { }
+        }
+        errs += file.removeSuffix(".json")
     }
 
     private fun read(file: String): String? = File(dir, file).takeIf { it.exists() }?.readText()

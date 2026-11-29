@@ -205,10 +205,15 @@ def check_app_sources():
         "jpl-fireball": "https://ssd-api.jpl.nasa.gov/fireball.api?limit=25",
         "jpl-comets": "https://ssd-api.jpl.nasa.gov/sbdb_query.api?fields=full_name,q,e,tp,M1&sb-kind=c&sb-cdata=" + urllib.parse.quote('{"AND":["q|LT|1.6"]}'),
     }
+    # The app also falls back to these copies (some Android versions reject JPL's certificate chain).
+    names = {"jpl-cad": "deep-cad.json", "jpl-sentry": "deep-sentry.json", "jpl-fireball": "deep-fireball.json", "jpl-comets": "deep-comets.json"}
     for k, u in urls.items():
         try:
             code, body = get(u, timeout=60)
             status["notes"].append(f"{k}: HTTP {code} {body[:160]!r}")
+            if code == 200:
+                save(names[k], body)
+            time.sleep(1)
         except urllib.error.HTTPError as e:
             status["errors"].append(f"{k}: HTTP {e.code} {e.read()[:200]!r}")
         except Exception as e:
