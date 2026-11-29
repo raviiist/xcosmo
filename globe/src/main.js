@@ -261,6 +261,7 @@ let simMs = Date.now();
 let lastReal = performance.now();
 let paused = false;
 let catchUp = false;
+let frameNo = 0;
 
 const ptsMat = new THREE.ShaderMaterial({
   uniforms: { scale: { value: 1 }, pix: { value: renderer.getPixelRatio() } },
@@ -616,6 +617,17 @@ function frame() {
   }
   controls.update();
   renderer.render(scene, camera);
+  frameNo++;
+  if (frameNo === 90 || frameNo === 600) {
+    try {
+      const gl = renderer.getContext(); const px = new Uint8Array(4); const out = [];
+      for (const [fx, fy] of [[0.5, 0.5], [0.5, 0.35], [0.2, 0.8]]) {
+        gl.readPixels(Math.floor(canvas.width * fx), Math.floor(canvas.height * fy), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); out.push(Array.from(px).join('/'));
+      }
+      console.log('globe frame ' + frameNo + ': pixels ' + out.join(' ') + ' calls=' + renderer.info.render.calls + ' tris=' + renderer.info.render.triangles +
+        ' pts=' + renderer.info.render.points + ' glErr=' + gl.getError() + ' vis=' + document.visibilityState + ' cam=' + camera.position.toArray().map(v => v.toFixed(2)).join(','));
+    } catch (e) { console.log('globe diag failed ' + e); }
+  }
 
   statT += dtReal; timeT += dtReal;
   if (timeT > 500) { timeT = 0; try { bridge.onTime(String(simMs)); } catch (e) {} }

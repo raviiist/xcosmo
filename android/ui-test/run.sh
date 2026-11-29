@@ -80,7 +80,7 @@ scroll_down; shot 61-settings-2
 scroll_down; shot 62-settings-3
 adb shell input keyevent KEYCODE_BACK; sleep 1
 log "7. globe (WebGL on the emulator's software GPU — slow, just a look)"
-adb shell am force-stop $PKG; adb shell am start -W -n $PKG/.ui.MainActivity >/dev/null; sleep 60; shot 80-globe-live 2
+adb shell am force-stop $PKG; adb shell am start -W -n $PKG/.ui.MainActivity >/dev/null; sleep 75; shot 80-globe-live 2
 log "8. hindi"
 tap "Settings"; tap "हिन्दी"; adb shell input keyevent KEYCODE_BACK; sleep 2; shot 70-hindi-orbit
 adb logcat -d > "$OUT/logcat.txt"
