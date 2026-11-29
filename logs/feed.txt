@@ -1,15 +1,20 @@
-run: https://github.com/raviiist/xcosmo/actions/runs/46203921482
-time: Sat Nov 28 23:56:04 UTC 2026
+run: https://github.com/raviiist/xcosmo/actions/runs/46206358928
+time: Sun Nov 29 00:26:28 UTC 2026
 status: success
 {
- "generated": "2026-11-28T23:55:49.057425+00:00",
+ "generated": "2026-11-29T00:26:09.484442+00:00",
  "errors": [],
  "notes": [
-  "jpl-cad: HTTP 200 '{\"signature\":{\"version\":\"1.5\",\"source\":\"NASA/JPL SBDB Close Approach Data API\"},\"count\":46,\"fields\":[\"des\",\"orbit_id\",\"jd\",\"cd\",\"dist\",\"dist_min\",\"dist_max\",\"v_'",
-  "jpl-sentry: HTTP 200 '{\"signature\":{\"source\":\"NASA/JPL Sentry Data API\",\"version\":\"2.0\"},\"data\":[{\"range\":\"2064-2064\",\"fullname\":\"(2011 TO)\",\"ps_cum\":\"-6.15\",\"des\":\"2011 TO\",\"last_ob'",
+  "jpl-cad: HTTP 200 '{\"signature\":{\"source\":\"NASA/JPL SBDB Close Approach Data API\",\"version\":\"1.5\"},\"count\":40,\"fields\":[\"des\",\"orbit_id\",\"jd\",\"cd\",\"dist\",\"dist_min\",\"dist_max\",\"v_'",
+  "jpl-sentry: HTTP 200 '{\"signature\":{\"source\":\"NASA/JPL Sentry Data API\",\"version\":\"2.0\"},\"data\":[{\"h\":\"26.32\",\"id\":\"bK11T00O\",\"n_imp\":1,\"last_obs_jd\":\"2456304.5\",\"v_inf\":\"8.55\",\"ts_m'",
   "jpl-fireball: HTTP 200 '{\"signature\":{\"version\":\"1.2\",\"source\":\"NASA/JPL Fireball Data API\"},\"count\":\"25\",\"fields\":[\"date\",\"energy\",\"impact-e\",\"lat\",\"lat-dir\",\"lon\",\"lon-dir\",\"alt\",\"ve'",
-  "jpl-comets: HTTP 200 '{\"signature\":{\"source\":\"NASA/JPL SBDB (Small-Body DataBase) Query API\",\"version\":\"1.0\"},\"fields\":[\"full_name\",\"q\",\"e\",\"tp\",\"M1\"],\"data\":[[\"    1P/Halley\",\"0.575'",
+  "jpl-comets: HTTP 200 '{\"signature\":{\"version\":\"1.0\",\"source\":\"NASA/JPL SBDB (Small-Body DataBase) Query API\"},\"fields\":[\"full_name\",\"q\",\"e\",\"tp\",\"M1\"],\"data\":[[\"    1P/Halley\",\"0.575'",
   "SOCRATES ok: https://celestrak.org/SOCRATES/table-socrates.php?CATNR={id}&ORDER=MAXPROB&MAX=50",
   "GEMINI_API_KEY not set \u2014 explainers not refreshed"
  ]
 }
+ 0 s:C=US, ST=California, O=Jet Propulsion Laboratory, CN=ssd-api.jpl.nasa.gov
+   i:C=CA, O=Entrust Limited, CN=Entrust OV TLS Issuing RSA CA 2
+ 1 s:C=CA, O=Entrust Limited, CN=Entrust OV TLS Issuing RSA CA 2
+   i:C=GB, O=Sectigo Limited, CN=Sectigo Public Server Authentication Root R46
+Verify return code: 0 (ok)
