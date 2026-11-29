@@ -11,7 +11,7 @@ shot() { sleep "${2:-2.5}"; adb exec-out screencap -p > "$OUT/$1.png"; log "shot
 dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1; }
 dismiss_anr() {  # emulator system dialogs ("Pixel Launcher isn't responding") — not our app
   for i in 1 2 3; do
-    if grep -q "isn't responding" /tmp/ui.xml 2>/dev/null; then
+    if grep -qiE "isn.t responding|not responding" /tmp/ui.xml 2>/dev/null; then
       P=$(python3 $T/find.py /tmp/ui.xml "Wait") && adb shell input tap $P && log "dismissed system ANR dialog"; sleep 2; dump
     else break; fi
   done
@@ -34,6 +34,8 @@ adb shell pm grant $PKG android.permission.ACCESS_FINE_LOCATION 2>/dev/null
 adb shell pm grant $PKG android.permission.ACCESS_COARSE_LOCATION 2>/dev/null
 
 log "1. first run"
+adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher >/dev/null 2>&1 || true
+adb shell settings put global hide_error_dialogs 1 >/dev/null 2>&1 || true
 adb shell am start -W -n $PKG/.ui.MainActivity --ez xc_test_noglobe true >/dev/null; sleep 8; dump; dismiss_anr; shot 01-language 2
 tap "English"; shot 02-welcome
 tap "NEXT"; shot 03-disclaimer
