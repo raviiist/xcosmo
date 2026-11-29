@@ -14,6 +14,7 @@ import android.os.Looper
 import android.provider.MediaStore
 import android.view.PixelCopy
 import android.widget.Toast
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -281,7 +282,7 @@ fun ExportDialog(title: String, base: String, sheets: (() -> List<Sheet>)?, onDi
             Column {
                 Text(title, style = MaterialTheme.typography.bodySmall, color = X.TextDim)
                 Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (sheets != null) {
                         HudChip("Excel (.xlsx)", format == "xlsx", { format = "xlsx" }, X.Lime)
                         HudChip("CSV", format == "csv", { format = "csv" }, X.Cyan)
@@ -292,10 +293,9 @@ fun ExportDialog(title: String, base: String, sheets: (() -> List<Sheet>)?, onDi
                 Text(when (format) { "xlsx" -> t("export_xlsx_hint"); "csv" -> t("export_csv_hint"); else -> t("export_png_hint") },
                     style = MaterialTheme.typography.labelSmall, color = X.TextFaint)
                 Spacer(Modifier.height(12.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    HudButton(t("export_save"), { go(true) }, Modifier.weight(1f))
-                    HudButton(t("export_share"), { go(false) }, Modifier.weight(1f), filled = false)
-                }
+                HudButton(t("export_save"), { go(true) }, Modifier.fillMaxWidth())
+                Spacer(Modifier.height(8.dp))
+                HudButton(t("export_share"), { go(false) }, Modifier.fillMaxWidth(), filled = false)
             }
         },
         confirmButton = {},
