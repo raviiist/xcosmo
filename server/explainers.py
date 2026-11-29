@@ -168,6 +168,28 @@ def gemini(prompt, key, model):
     return json.loads(text)
 
 
+def pick_models(key):
+    """Ask Google which models this key can use; prefer the newest 'flash' text models."""
+    wanted = os.environ.get("GEMINI_MODEL", "").strip()
+    found = []
+    try:
+        code, body = get("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=" + urllib.parse.quote(key))
+        for m in json.loads(body).get("models", []):
+            name = m.get("name", "").removeprefix("models/")
+            if "generateContent" in m.get("supportedGenerationMethods", []) and "flash" in name and not any(
+                    x in name for x in ("image", "tts", "audio", "live", "exp", "preview", "thinking", "8b")):
+                found.append(name)
+    except Exception as e:
+        status["errors"].append(f"Gemini model list: {e}")
+    def ver(n):
+        import re
+        v = re.findall(r"(\d+(?:\.\d+)?)", n)
+        return (float(v[0]) if v else 0.0, "lite" not in n, -len(n))
+    found = sorted(set(found), key=ver, reverse=True)
+    out = ([wanted] if wanted else []) + found[:3]
+    return out or ["gemini-2.5-flash"]
+
+
 def explain_batch(batch, key, models):
     lang_list = ", ".join(f'"{k}" ({v})' for k, v in LANGS.items())
     facts = "\n".join(f'- id "{i}": {f}' for i, f in batch)
@@ -185,7 +207,8 @@ def explain_batch(batch, key, models):
                 res = gemini(prompt, key, m)
                 return {k: {l: str(v.get(l, "")).strip() for l in LANGS} for k, v in res.items() if isinstance(v, dict) and k in dict(batch)}
             except urllib.error.HTTPError as e:
-                last = f"{m}: HTTP {e.code}"
+                last = f"{m}: HTTP {e.code} {e.read()[:300]!r}"
+                status["notes"].append("Gemini " + last)
                 if e.code in (400, 404):
                     break
                 time.sleep(20 * (attempt + 1))
@@ -240,7 +263,8 @@ def main():
         if old:
             save("explainers.json", old)
     else:
-        models = [os.environ.get("GEMINI_MODEL", "").strip() or "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]
+        models = pick_models(key)
+        status["notes"].append("Gemini models to try: " + ", ".join(models))
         todo = []
         now = dt.datetime.now(dt.timezone.utc)
         for l in upcoming[:25]:
