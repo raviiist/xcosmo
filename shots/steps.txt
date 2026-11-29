@@ -1,79 +1,92 @@
 == 1. first run
 == shot 01-language
-== tap 'English' at 172 896
+== tap 'English' at 172 833
 == shot 02-welcome
-== tap 'NEXT' at 540 1461
+== NOT FOUND: 'NEXT'
 == shot 03-disclaimer
-== tap 'I understand' at 290 1081
-== tap 'NEXT' at 540 1224
+== NOT FOUND: 'I understand'
+== NOT FOUND: 'NEXT'
 == shot 04-location
-== tap 'CHOOSE LOCATION' at 574 797
-== tap 'City, place or' at 421 786
+== NOT FOUND: 'CHOOSE LOCATION'
+== NOT FOUND: 'City, place or'
 == shot 05-city-search
-== tap '12.9700, 77.5900' at 397 1262
+== NOT FOUND: '12.9700, 77.5900'
 == shot 06-location-set
-== tap 'ENTER XCOSMO' at 540 1069
+== NOT FOUND: 'ENTER XCOSMO'
 == shot 10-orbit
 == 2. globe interactions
-== tap 'Filters' at 728 153
+== NOT FOUND: 'Filters'
 == shot 11-filters
-== tap 'Filters' at 728 153
+== NOT FOUND: 'Filters'
 == shot 12-globe-tap
 == 3. passes
-== tap 'PASSES' at 324 2272
+== NOT FOUND: 'PASSES'
 == shot 20-passes
 == shot 21-passes-list
 == shot 22-passes-list2
 == NOT FOUND: 'ISS (ZARYA)'
 == shot 23-pass-detail
 == 4. find
-== tap 'FIND' at 540 2272
+== NOT FOUND: 'FIND'
 == shot 30-find
-== tap 'Name, NORAD number or launch ID' at 483 289
+== NOT FOUND: 'Name, NORAD number or launch ID'
 == shot 31-search-starlink
 == shot 32-search-iss
-== tap 'ISS (ZARYA)' at 137 1045
+== NOT FOUND: 'ISS (ZARYA)'
 == shot 33-sat-profile
 == shot 34-sat-profile-2
 == shot 35-sat-profile-3
-== tap 'PASS SCHEDULE OVER GROUND STATIONS' at 540 1618
+== NOT FOUND: 'Export'
+== shot 38-export-dialog
+== NOT FOUND: 'SAVE TO PHONE'
+== shot 39-export-saved
+ls: /sdcard/Download/XCosmo/: No such file or directory
+== NOT FOUND: 'PASS SCHEDULE OVER GROUND STATIONS'
 == shot 36-stations
 == shot 37-stations-2
 == 5. watch + space
-== tap 'WATCH' at 756 2272
+== NOT FOUND: 'WATCH'
 == shot 40-watch
-== tap 'SPACE' at 972 2272
+== NOT FOUND: 'SPACE'
 == shot 50-launches
-== tap 'Sky events' at 454 270
+== NOT FOUND: 'Sky events'
 == shot 51-sky-events
-== tap 'Deep space' at 747 270
+== NOT FOUND: 'Deep space'
 == shot 52-deep-space
-== tap 'Space weather' at 1016 270
+== NOT FOUND: 'Space weather'
 == shot 53-weather
 == 6. settings
-== tap 'ORBIT' at 108 2272
-== tap 'Settings' at 980 153
+== NOT FOUND: 'ORBIT'
+== NOT FOUND: 'Settings'
 == shot 60-settings
+== NOT FOUND: 'XCosmo 1.'
+== NOT FOUND: 'XCosmo 1.'
+== NOT FOUND: 'XCosmo 1.'
+== NOT FOUND: 'XCosmo 1.'
+== NOT FOUND: 'XCosmo 1.'
+== NOT FOUND: 'XCosmo 1.'
+== NOT FOUND: 'XCosmo 1.'
+== shot 61-signature
 == shot 61-settings-2
 == shot 62-settings-3
 == 7. globe (WebGL on the emulator's software GPU — slow, just a look)
 == shot 80-globe-live
 == 7b. HPOP — orbit from state vector (ISS example), then on the live globe
-== tap 'FIND' at 540 2272
-== tap 'Orbit from state vector' at 332 565
+== NOT FOUND: 'FIND'
+== NOT FOUND: 'Orbit from state vector'
 == shot 90-hpop
-== tap 'ISS now' at 279 459
+== NOT FOUND: 'ISS now'
 == shot 91-hpop-iss
-== tap 'COMPUTE ORBIT' at 540 1946
+== NOT FOUND: 'COMPUTE ORBIT'
 == shot 92-hpop-result
 == shot 93-hpop-result-2
 == shot 94-hpop-passes
-== tap 'SHOW ORBIT ON 3-D GLOBE' at 283 1615
+== NOT FOUND: 'SHOW ORBIT ON 3-D GLOBE'
 == shot 95-hpop-globe
 == NOT FOUND: 'Hide catalogue'
 == shot 96-hpop-globe-only
 == 8. hindi
 == NOT FOUND: 'Settings'
-== NOT FOUND: 'हिन्दी'
+== tap 'हिन्दी' at 139 920
 == shot 70-hindi-orbit
 == done
