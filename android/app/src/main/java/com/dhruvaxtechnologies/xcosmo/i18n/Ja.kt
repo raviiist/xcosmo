@@ -349,5 +349,10 @@ hide=隠す
 show=表示
 some_sources_failed=一部のデータ元に接続できませんでした
 orbit_view_hint=この物体の軌道 · ドラッグで回転、ピンチで拡大 · 黄色の破線 = 地上軌跡、円 = 見える範囲
+crash_title=XCosmo が予期せず終了しました
+crash_text=前回アプリが停止しました。修正のため技術レポートを開発者に送信しますか？（個人データは含まれません）
+send_report=レポートを送信
+send_diagnostics=開発者に診断情報を送る
+globe_unavailable=このスマホでは 3D 地球儀を起動できませんでした。その他の機能は通常どおり使えます。
 """)
 }

@@ -349,5 +349,10 @@ hide=Ocultar
 show=Mostrar
 some_sources_failed=Algumas fontes não puderam ser acessadas
 orbit_view_hint=Órbita deste objeto · arraste para girar, pince para ampliar · traço amarelo = trilha no solo, círculo = área que o vê
+crash_title=O XCosmo fechou inesperadamente
+crash_text=Desculpe — o app parou da última vez. Enviar o relatório técnico ao desenvolvedor? (Sem dados pessoais.)
+send_report=Enviar relatório
+send_diagnostics=Enviar diagnóstico ao desenvolvedor
+globe_unavailable=O globo 3D não pôde iniciar neste telefone. O resto funciona normalmente.
 """)
 }

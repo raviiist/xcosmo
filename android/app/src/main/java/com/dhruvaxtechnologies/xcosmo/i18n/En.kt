@@ -355,5 +355,10 @@ hide=Hide
 show=Show
 some_sources_failed=Some sources could not be reached
 orbit_view_hint=Orbit of this object · drag to turn, pinch to zoom · yellow dashes = ground track, circle = area that can see it
+crash_title=XCosmo closed unexpectedly
+crash_text=Sorry — the app stopped last time. Send the technical report to the developer so it can be fixed? (It contains no personal data.)
+send_report=Send report
+send_diagnostics=Send diagnostics to developer
+globe_unavailable=The 3-D globe could not start on this phone. All other features work normally.
 """)
 }

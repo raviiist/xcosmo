@@ -349,5 +349,10 @@ hide=Ausblenden
 show=Anzeigen
 some_sources_failed=Einige Quellen waren nicht erreichbar
 orbit_view_hint=Bahn dieses Objekts · ziehen zum Drehen, kneifen zum Zoomen · gelbe Linie = Bodenspur, Kreis = Sichtbarkeitsgebiet
+crash_title=XCosmo wurde unerwartet beendet
+crash_text=Entschuldigung – die App wurde beim letzten Mal beendet. Technischen Bericht an den Entwickler senden? (Keine persönlichen Daten.)
+send_report=Bericht senden
+send_diagnostics=Diagnose an Entwickler senden
+globe_unavailable=Der 3D-Globus konnte auf diesem Telefon nicht starten. Alles andere funktioniert normal.
 """)
 }

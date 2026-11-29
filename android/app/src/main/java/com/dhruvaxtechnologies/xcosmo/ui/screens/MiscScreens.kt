@@ -255,6 +255,8 @@ fun SettingsScreen(nav: Nav) {
                 Spacer(Modifier.height(8.dp))
                 Text(t("sources_credits"), style = MaterialTheme.typography.labelLarge, color = X.Cyan, modifier = Modifier.clickable { nav.push(Route.Sources) }.padding(vertical = 6.dp))
                 Text(t("privacy_policy"), style = MaterialTheme.typography.labelLarge, color = X.Cyan, modifier = Modifier.clickable { openUrl(ctx, BuildConfig.PRIVACY_URL) }.padding(vertical = 6.dp))
+                Text(t("send_diagnostics"), style = MaterialTheme.typography.labelLarge, color = X.Cyan,
+                    modifier = Modifier.clickable { com.dhruvaxtechnologies.xcosmo.ui.shareReport(ctx, com.dhruvaxtechnologies.xcosmo.Diagnostics.report()) }.padding(vertical = 6.dp))
                 Text(t("disclaimer_title"), style = MaterialTheme.typography.labelLarge, color = X.TextDim)
                 Text(t("disclaimer_text"), style = MaterialTheme.typography.bodySmall, color = X.TextFaint)
                 Spacer(Modifier.height(8.dp))

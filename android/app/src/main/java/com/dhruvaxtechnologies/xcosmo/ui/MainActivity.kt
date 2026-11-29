@@ -10,10 +10,6 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -164,24 +160,37 @@ fun AppRoot(nav: Nav) {
         scope.launch { Graph.deep.load() }
         scope.launch { if (Graph.fullAccess) Graph.watch.refresh() }
     }
+    var crash by androidx.compose.runtime.remember { mutableStateOf(com.dhruvaxtechnologies.xcosmo.Diagnostics.pendingCrash()) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    crash?.let { report ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { com.dhruvaxtechnologies.xcosmo.Diagnostics.clearCrash(); crash = null },
+            containerColor = X.Panel,
+            title = { Text(t("crash_title")) },
+            text = { Text(t("crash_text")) },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = {
+                shareReport(ctx, report); com.dhruvaxtechnologies.xcosmo.Diagnostics.clearCrash(); crash = null }) { Text(t("send_report")) } },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { com.dhruvaxtechnologies.xcosmo.Diagnostics.clearCrash(); crash = null }) { Text(t("close")) } },
+        )
+    }
     BackHandler(enabled = nav.stack.isNotEmpty() || nav.tab != Tab.ORBIT) {
         if (!nav.pop()) nav.tab = Tab.ORBIT
     }
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
-                AnimatedContent(nav.tab, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "tab") { tab ->
-                    Box(Modifier.fillMaxSize()) {
-                        if (tab != Tab.ORBIT) StarField()
-                        Box(Modifier.fillMaxSize().statusBarsPadding()) {
-                            when (tab) {
-                                Tab.ORBIT -> OrbitScreen(nav)
-                                Tab.PASSES -> PassesScreen(nav)
-                                Tab.FIND -> FindScreen(nav)
-                                Tab.WATCH -> WatchScreen(nav)
-                                Tab.SPACE -> EventsScreen(nav)
-                            }
-                        }
+                // The 3-D globe lives here permanently, OUTSIDE any animated/alpha layer: a WebView drawn
+                // inside a Compose graphics layer (e.g. AnimatedContent fades) renders blank and flickers.
+                val tab = nav.tab
+                com.dhruvaxtechnologies.xcosmo.ui.globe.GlobeLayer(visible = tab == Tab.ORBIT && nav.stack.isEmpty(), modifier = Modifier.fillMaxSize())
+                if (tab != Tab.ORBIT) StarField()
+                Box(Modifier.fillMaxSize().statusBarsPadding()) {
+                    when (tab) {
+                        Tab.ORBIT -> OrbitScreen(nav)
+                        Tab.PASSES -> PassesScreen(nav)
+                        Tab.FIND -> FindScreen(nav)
+                        Tab.WATCH -> WatchScreen(nav)
+                        Tab.SPACE -> EventsScreen(nav)
                     }
                 }
             }
@@ -207,6 +216,12 @@ fun AppRoot(nav: Nav) {
             }
         }
     }
+}
+
+fun shareReport(ctx: android.content.Context, text: String) {
+    val i = Intent(Intent.ACTION_SEND).setType("text/plain")
+        .putExtra(Intent.EXTRA_SUBJECT, "XCosmo diagnostics").putExtra(Intent.EXTRA_TEXT, text)
+    runCatching { ctx.startActivity(Intent.createChooser(i, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
 }
 
 @Composable

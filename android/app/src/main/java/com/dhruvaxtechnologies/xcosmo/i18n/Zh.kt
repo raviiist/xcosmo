@@ -349,5 +349,10 @@ hide=隐藏
 show=显示
 some_sources_failed=部分数据源无法访问
 orbit_view_hint=该物体的轨道 · 拖动旋转，双指缩放 · 黄色虚线 = 星下点轨迹，圆圈 = 可见区域
+crash_title=XCosmo 意外关闭
+crash_text=抱歉——应用上次意外停止。将技术报告发送给开发者以便修复吗？（不含个人数据。）
+send_report=发送报告
+send_diagnostics=向开发者发送诊断信息
+globe_unavailable=此手机无法启动 3D 地球。其他功能正常可用。
 """)
 }

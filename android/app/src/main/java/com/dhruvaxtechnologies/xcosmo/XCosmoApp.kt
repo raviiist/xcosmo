@@ -37,6 +37,7 @@ class XCosmoApp : Application() {
     override fun onCreate() {
         super.onCreate()
         Graph.app = this
+        Diagnostics.install(this)
         Graph.prefs = Prefs(this)
         Graph.catalog = CatalogRepo(this, Graph.prefs)
         Graph.launches = LaunchRepo(this)

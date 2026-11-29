@@ -72,7 +72,6 @@ import com.dhruvaxtechnologies.xcosmo.ui.components.SourceChip
 import com.dhruvaxtechnologies.xcosmo.ui.components.Stat
 import com.dhruvaxtechnologies.xcosmo.ui.components.TagPill
 import com.dhruvaxtechnologies.xcosmo.ui.globe.GlobeHost
-import com.dhruvaxtechnologies.xcosmo.ui.globe.GlobeView
 import com.dhruvaxtechnologies.xcosmo.ui.theme.Mono
 import com.dhruvaxtechnologies.xcosmo.ui.theme.X
 import kotlinx.coroutines.delay
@@ -111,16 +110,16 @@ fun OrbitScreen(nav: Nav) {
     LaunchedEffect(fLeo, fMeo, fGeo, fHeo, fPay, fDeb, fRb, fSta, group) {
         val o = JSONObject().put("LEO", fLeo).put("MEO", fMeo).put("GEO", fGeo).put("HEO", fHeo)
             .put("payload", fPay).put("debris", fDeb).put("rocket", fRb).put("station", fSta).put("group", group ?: JSONObject.NULL)
-        GlobeHost.js("XCG.setFilter($o)")
+        GlobeHost.jsSticky("filter", "XCG.setFilter($o)")
     }
-    LaunchedEffect(pins) { GlobeHost.js("XCG.setPinned([${pins.joinToString(",")}])") }
+    LaunchedEffect(pins) { GlobeHost.jsSticky("pins", "XCG.setPinned([${pins.joinToString(",")}])") }
     LaunchedEffect(place) {
         place?.let {
             val r = Astro.visibilityRadiusDeg(550.0, 10.0)
-            GlobeHost.js("XCG.setObserver(${it.lat},${it.lon},$r)")
+            GlobeHost.jsSticky("obs", "XCG.setObserver(${it.lat},${it.lon},$r)")
         }
     }
-    LaunchedEffect(borders, rings) { GlobeHost.js("XCG.setBorders($borders);XCG.setRings($rings)") }
+    LaunchedEffect(borders, rings) { GlobeHost.jsSticky("borders", "XCG.setBorders($borders);XCG.setRings($rings)") }
     LaunchedEffect(nav.globeFocus, loaded) {
         val f = nav.globeFocus
         if (f != null && loaded > 0) { GlobeHost.js("XCG.select($f,true)"); GlobeHost.selected.value = f; nav.globeFocus = null }
@@ -133,10 +132,15 @@ fun OrbitScreen(nav: Nav) {
     }
 
     Box(Modifier.fillMaxSize()) {
-        GlobeView(Modifier.fillMaxSize())
 
+        val gone by GlobeHost.failures.collectAsStateWithLifecycle()
         // loading veil until the globe has its objects
-        if (loaded == 0) {
+        if (gone >= 3) {
+            Column(Modifier.align(Alignment.Center).padding(30.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                GlyphRing(90.dp, color = X.Amber, speedMs = 8000)
+                Text(t("globe_unavailable"), style = MaterialTheme.typography.bodyMedium, color = X.TextDim)
+            }
+        } else if (loaded == 0) {
             Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
                 GlyphRing(120.dp, speedMs = 5000)
                 Spacer(Modifier.height(12.dp))

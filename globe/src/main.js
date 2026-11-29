@@ -24,9 +24,11 @@ const COL = {
 };
 
 // ---------- renderer / scene ----------
+const LITE = /[?&]lite=1/.test(location.search);
 const canvas = document.getElementById('c');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); console.log('globe error: webgl context lost'); try { bridge.onError('WebGL context lost'); } catch (x) {} });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !LITE, alpha: false, powerPreference: LITE ? 'default' : 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, LITE ? 1.0 : 1.5));
 renderer.setClearColor(0x01020a, 1);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(45, 1, 0.01, 2000);
@@ -44,7 +46,7 @@ controls.autoRotate = false;
 
 // ---------- starfield ----------
 {
-  const n = 4000, pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+  const n = LITE ? 1500 : 3000, pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) {
     const u = Math.random() * 2 - 1, t = Math.random() * Math.PI * 2, r = 600 + Math.random() * 300;
     const s = Math.sqrt(1 - u * u);
@@ -155,12 +157,12 @@ const earthMat = new THREE.ShaderMaterial({
       gl_FragColor = vec4(col, 1.0);
     }`,
 });
-const earthMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 96), earthMat);
+const earthMesh = new THREE.Mesh(new THREE.SphereGeometry(1, LITE ? 64 : 96, LITE ? 48 : 72), earthMat);
 earthMesh.rotation.x = Math.PI / 2;   // SphereGeometry poles on Y → put them on Z
 earth.add(earthMesh);
 
 // atmosphere halo
-const atmo = new THREE.Mesh(new THREE.SphereGeometry(1.06, 96, 64), new THREE.ShaderMaterial({
+const atmo = new THREE.Mesh(new THREE.SphereGeometry(1.06, 64, 48), new THREE.ShaderMaterial({
   uniforms: { sunDirE: { value: new THREE.Vector3(1, 0, 0) } },
   vertexShader: `varying vec3 vN; varying vec3 vView; varying vec3 vP;
     void main(){ vP = normalize(position); vN = normalize(normalMatrix*normal); vec4 mv = modelViewMatrix*vec4(position,1.0); vView = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }`,

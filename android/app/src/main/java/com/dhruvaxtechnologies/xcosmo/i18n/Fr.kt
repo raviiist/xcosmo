@@ -349,5 +349,10 @@ hide=Masquer
 show=Afficher
 some_sources_failed=Certaines sources sont injoignables
 orbit_view_hint=Orbite de cet objet · glissez pour tourner, pincez pour zoomer · tirets jaunes = trace au sol, cercle = zone qui le voit
+crash_title=XCosmo s'est fermé
+crash_text=Désolé — l'app s'est arrêtée la dernière fois. Envoyer le rapport technique au développeur ? (Aucune donnée personnelle.)
+send_report=Envoyer le rapport
+send_diagnostics=Envoyer un diagnostic au développeur
+globe_unavailable=Le globe 3D n'a pas pu démarrer sur ce téléphone. Le reste fonctionne normalement.
 """)
 }
