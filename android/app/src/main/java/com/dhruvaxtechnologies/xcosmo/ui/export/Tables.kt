@@ -67,16 +67,16 @@ object Tables {
             listOf("Groups", e.groups.sorted().joinToString(" ")),
         )
         satcat?.let { s ->
-            info += listOf(listOf("Owner", s.owner), listOf("SATCAT object type", s.objectType), listOf("Launch date", s.launchDate),
+            info.addAll(listOf(listOf("Owner", s.owner), listOf("SATCAT object type", s.objectType), listOf("Launch date", s.launchDate),
                 listOf("Launch site", s.launchSite), listOf("Operational status code", s.opsStatus), listOf("Radar cross-section (m2)", s.rcs),
-                listOf("Decay date", s.decayDate))
+                listOf("Decay date", s.decayDate)))
         }
         payload?.let { p ->
-            info += listOfNotNull(listOf("Mission / payload", p.summary), p.operator?.let { listOf("Operator", it) },
+            info.addAll(listOfNotNull(listOf("Mission / payload", p.summary), p.operator?.let { listOf("Operator", it) },
                 p.manufacturer?.let { listOf("Manufacturer", it) }, p.launchVehicle?.let { listOf("Launch vehicle", it) },
                 p.massKg?.let { listOf("Launch mass (kg)", it) },
                 if (p.instruments.isNotEmpty()) listOf("Instruments / parts", p.instruments.joinToString("; ")) else null,
-                p.pageUrl?.let { listOf("Reference", it) })
+                p.pageUrl?.let { listOf("Reference", it) }))
         }
         val sheets = mutableListOf(Sheet("Object", listOf("Field", "Value"), info, note = "Source: CelesTrak GP + SATCAT" + (if (payload != null) ", " + payload.sourceName else "") + ". XCosmo"))
         if (!passes.isNullOrEmpty()) sheets += Sheet("Next passes",
