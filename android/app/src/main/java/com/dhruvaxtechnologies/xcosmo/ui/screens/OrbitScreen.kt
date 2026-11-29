@@ -104,6 +104,16 @@ fun OrbitScreen(nav: Nav) {
     var offsetMin by remember { mutableFloatStateOf(0f) }
     var speed by remember { mutableIntStateOf(1) }
     var group by remember { mutableStateOf<String?>(null) }
+    val custom by com.dhruvaxtechnologies.xcosmo.data.HpopService.onGlobe.collectAsStateWithLifecycle()
+    val onlyCustom by com.dhruvaxtechnologies.xcosmo.data.HpopService.onlyCustom.collectAsStateWithLifecycle()
+    val jump by com.dhruvaxtechnologies.xcosmo.data.HpopService.jump.collectAsStateWithLifecycle()
+    LaunchedEffect(jump) {
+        jump?.let { j ->
+            offsetMin = ((j - System.currentTimeMillis()) / 60000.0).roundToInt().toFloat()
+            GlobeHost.js("XCG.setTime(${offsetMin.roundToInt()},$speed)")
+            com.dhruvaxtechnologies.xcosmo.data.HpopService.jump.value = null
+        }
+    }
 
     // ---- push state into the globe ----
     LaunchedEffect(catVersion) { GlobeHost.loadCatalog(catVersion, Graph.catalog.globeFile) }
@@ -176,6 +186,13 @@ fun OrbitScreen(nav: Nav) {
                 HudChip("GEO ${stats.geo}", fGeo, { p.setFilter("GEO", !fGeo) }, X.Violet)
                 HudChip("HEO ${stats.heo}", fHeo, { p.setFilter("HEO", !fHeo) }, X.Lime)
             }
+            custom?.let { c ->
+                Row(Modifier.padding(top = 6.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    HudChip("◆ " + c.input.name, true, { GlobeHost.js("XCG.focusCustom()") }, X.Rose)
+                    HudChip(t("hide_catalog"), onlyCustom, { com.dhruvaxtechnologies.xcosmo.data.HpopService.setOnlyCustom(!onlyCustom) }, X.Violet)
+                    HudChip(t("remove"), false, { com.dhruvaxtechnologies.xcosmo.data.HpopService.removeFromGlobe() }, X.TextDim)
+                }
+            }
             nav.soloId?.let { sid ->
                 Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     HudChip(t("only_this", Graph.catalog.get(sid)?.name ?: "#$sid"), true, {}, X.Yellow)
@@ -243,7 +260,11 @@ fun OrbitScreen(nav: Nav) {
                 }
             }
             Spacer(Modifier.height(8.dp))
-            TimeMachine(offsetMin, speed,
+            val now0 = System.currentTimeMillis()
+            val range = custom?.let { c ->
+                minOf(-720f, ((c.startMs - now0) / 60000f)) .. maxOf(720f, ((c.endMs - now0) / 60000f))
+            } ?: (-720f..720f)
+            TimeMachine(offsetMin, speed, range,
                 onOffset = { offsetMin = it; GlobeHost.js("XCG.setTime(${it.roundToInt()},${speed})") },
                 onSpeed = { speed = it; GlobeHost.js("XCG.setTime(${offsetMin.roundToInt()},$it)") },
                 onLive = { offsetMin = 0f; speed = 1; GlobeHost.js("XCG.setTime(0,1)") })
@@ -261,12 +282,12 @@ private fun RoundTool(icon: androidx.compose.ui.graphics.vector.ImageVector, lab
 
 /** ±12 h time scrubber with playback speeds. */
 @Composable
-private fun TimeMachine(offsetMin: Float, speed: Int, onOffset: (Float) -> Unit, onSpeed: (Int) -> Unit, onLive: () -> Unit) {
+private fun TimeMachine(offsetMin: Float, speed: Int, range: ClosedFloatingPointRange<Float>, onOffset: (Float) -> Unit, onSpeed: (Int) -> Unit, onLive: () -> Unit) {
     HudPanel(Modifier.fillMaxWidth(), accent = X.Violet, padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(t("time_machine").uppercase(), style = MaterialTheme.typography.labelSmall, color = X.Violet, modifier = Modifier.weight(1f))
             val h = (offsetMin / 60f)
-            Text(if (offsetMin == 0f) "NOW" else String.format(java.util.Locale.US, "%+.1f h", h), style = MaterialTheme.typography.labelSmall.copy(fontFamily = Mono), color = X.Text)
+            Text(if (offsetMin == 0f) "NOW" else if (kotlin.math.abs(h) > 48f) String.format(java.util.Locale.US, "%+.1f d", h / 24f) else String.format(java.util.Locale.US, "%+.1f h", h), style = MaterialTheme.typography.labelSmall.copy(fontFamily = Mono), color = X.Text)
             Spacer(Modifier.width(10.dp))
             for (s in listOf(1, 60, 600)) {
                 Text("${s}×", style = MaterialTheme.typography.labelSmall, color = if (speed == s) X.Void else X.TextDim,
@@ -277,7 +298,7 @@ private fun TimeMachine(offsetMin: Float, speed: Int, onOffset: (Float) -> Unit,
             Text("LIVE", style = MaterialTheme.typography.labelSmall, color = X.Lime,
                 modifier = Modifier.clip(RoundedCornerShape(3.dp)).border(1.dp, X.Lime, RoundedCornerShape(3.dp)).clickable { onLive() }.padding(horizontal = 6.dp, vertical = 2.dp))
         }
-        Slider(value = offsetMin, onValueChange = { onOffset((it / 10f).roundToInt() * 10f) }, valueRange = -720f..720f,
+        Slider(value = offsetMin, onValueChange = { onOffset((it / 10f).roundToInt() * 10f) }, valueRange = range,
             colors = SliderDefaults.colors(thumbColor = X.Cyan, activeTrackColor = X.Violet, inactiveTrackColor = X.Line),
             modifier = Modifier.height(30.dp))
     }

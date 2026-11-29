@@ -493,6 +493,83 @@ function flyTo(s) {
 let flight = null;
 function startFlight(to) { flight = { from: camera.position.clone(), to: to.clone(), t0: performance.now(), dur: 1400 }; }
 
+
+// ---------- custom object from a user state vector (HPOP ephemeris, TEME km on a fixed time grid) ----------
+const CUSTOM_COLOR = 0xff6bd6;
+const customGroup = new THREE.Group(); scene.add(customGroup);
+const customGround = new THREE.Group(); earth.add(customGround);
+const clabel = document.getElementById('clabel');
+let custom = null, customBuiltAt = -1e18;
+const customMarker = new THREE.Mesh(new THREE.OctahedronGeometry(0.022, 0), new THREE.MeshBasicMaterial({ color: CUSTOM_COLOR }));
+const customHalo = new THREE.Mesh(new THREE.SphereGeometry(0.045, 16, 12), new THREE.MeshBasicMaterial({ color: CUSTOM_COLOR, transparent: true, opacity: 0.25, depthWrite: false }));
+customMarker.add(customHalo);
+customMarker.visible = false; scene.add(customMarker);
+
+function customAt(ms) {
+  if (!custom) return null;
+  const f = (ms - custom.t0) / custom.dt;
+  if (f < 0 || f > custom.n - 1) return null;
+  const i = Math.min(custom.n - 2, Math.floor(f)), u = f - i, p = custom.p;
+  return [p[3 * i] + (p[3 * i + 3] - p[3 * i]) * u, p[3 * i + 1] + (p[3 * i + 4] - p[3 * i + 1]) * u, p[3 * i + 2] + (p[3 * i + 5] - p[3 * i + 2]) * u];
+}
+function clearCustomGraphics() {
+  for (const g of [customGroup, customGround]) while (g.children.length) { const c = g.children.pop(); c.geometry && c.geometry.dispose(); }
+}
+function buildCustom() {
+  clearCustomGraphics();
+  customBuiltAt = simMs;
+  if (!custom) return;
+  const per = custom.period * 1000;
+  // one revolution around the current time (the real, perturbed path — not a Kepler ellipse)
+  let a = Math.floor((simMs - per / 2 - custom.t0) / custom.dt), b = Math.ceil((simMs + per / 2 - custom.t0) / custom.dt);
+  a = Math.max(0, a); b = Math.min(custom.n - 1, b);
+  if (b - a < 2) { a = 0; b = custom.n - 1; }
+  const orbit = [];
+  for (let i = a; i <= b; i++) orbit.push(new THREE.Vector3(custom.p[3 * i] / RE, custom.p[3 * i + 1] / RE, custom.p[3 * i + 2] / RE));
+  customGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(orbit), new THREE.LineBasicMaterial({ color: CUSTOM_COLOR, transparent: true, opacity: 0.9 })));
+  // ground track: one period back and one ahead, Earth-fixed
+  let ga = Math.max(0, Math.floor((simMs - per - custom.t0) / custom.dt)), gb = Math.min(custom.n - 1, Math.ceil((simMs + per - custom.t0) / custom.dt));
+  const segs = []; let cur = [], prevLon = null;
+  const step = Math.max(1, Math.floor((gb - ga) / 900));
+  for (let i = ga; i <= gb; i += step) {
+    const g = gstime(new Date(custom.t0 + i * custom.dt));
+    const x0 = custom.p[3 * i], y0 = custom.p[3 * i + 1], z0 = custom.p[3 * i + 2];
+    const x = Math.cos(g) * x0 + Math.sin(g) * y0, y = -Math.sin(g) * x0 + Math.cos(g) * y0;
+    const lon = Math.atan2(y, x) / DEG, lat = Math.atan2(z0, Math.hypot(x, y)) / DEG;
+    if (prevLon !== null && Math.abs(lon - prevLon) > 180) { segs.push(cur); cur = []; }
+    cur.push(new THREE.Vector3(...toVec(lon, lat, 1.005))); prevLon = lon;
+  }
+  segs.push(cur);
+  const tm = new THREE.LineDashedMaterial({ color: CUSTOM_COLOR, transparent: true, opacity: 0.6, dashSize: 0.015, gapSize: 0.01 });
+  for (const sg of segs) if (sg.length > 1) { const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(sg), tm); l.computeLineDistances(); customGround.add(l); }
+}
+function updateCustom() {
+  if (!custom) { customMarker.visible = false; clabel.style.display = 'none'; return; }
+  if (Math.abs(simMs - customBuiltAt) > custom.period * 1000 / 30) buildCustom();
+  const p = customAt(simMs);
+  if (!p) { customMarker.visible = false; clabel.style.display = 'none'; return; }
+  customMarker.visible = true;
+  customMarker.position.set(p[0] / RE, p[1] / RE, p[2] / RE);
+  customHalo.scale.setScalar(1 + 0.25 * Math.sin(performance.now() / 250));
+  const v = customMarker.position.clone();
+  const pr = v.clone().project(camera);
+  if (pr.z < 1 && !isOccluded(v)) {
+    clabel.style.display = 'block';
+    clabel.style.left = ((pr.x + 1) / 2 * window.innerWidth + 12) + 'px';
+    clabel.style.top = ((1 - pr.y) / 2 * window.innerHeight - 10) + 'px';
+    clabel.textContent = custom.name + ' · HPOP';
+  } else clabel.style.display = 'none';
+}
+function flyToCustom() {
+  if (!custom) return;
+  // look from above the orbit plane at the current (or first) point
+  let i = Math.round((simMs - custom.t0) / custom.dt); i = Math.max(1, Math.min(custom.n - 2, i));
+  const p = new THREE.Vector3(custom.p[3 * i], custom.p[3 * i + 1], custom.p[3 * i + 2]);
+  const q = new THREE.Vector3(custom.p[3 * i + 3], custom.p[3 * i + 4], custom.p[3 * i + 5]);
+  const rp = p.clone().normalize(), n = p.clone().cross(q.sub(p)).normalize();
+  startFlight(n.multiplyScalar(0.8).add(rp.multiplyScalar(0.6)).normalize().multiplyScalar(Math.max(p.length() / RE * 2.9, 4.3)));
+}
+
 // ---------- picking ----------
 const ray = new THREE.Raycaster();
 const ndc = new THREE.Vector2();
@@ -601,6 +678,7 @@ function frame() {
       } else label.style.display = 'none';
     }
   }
+  updateCustom();
   // pulsing observer ring
   const pulse = 1 + 0.5 * Math.sin(now / 300);
   obsRing.scale.setScalar(pulse);
@@ -659,6 +737,14 @@ window.XCG = {
   setFilter(f) { Object.assign(filter, f); filter.onlyIds = f.onlyIds ? new Set(f.onlyIds) : (f.onlyIds === null ? null : filter.onlyIds); rebuildStyle(); },
   setPinned(ids) { pinned.clear(); (ids || []).forEach(i => pinned.add(i)); rebuildStyle(); },
   select(id, fly) { select(id, fly !== false); },
+  loadCustom(url) {
+    fetch(url, { cache: 'no-store' }).then(r => r.json()).then(o => {
+      custom = { name: o.name, t0: o.t0, dt: o.dt, period: o.period, p: Float64Array.from(o.p), n: Math.floor(o.p.length / 3) };
+      buildCustom(); flyToCustom();
+    }).catch(e => { try { bridge.onError('custom: ' + e); } catch (x) {} });
+  },
+  clearCustom() { custom = null; clearCustomGraphics(); customMarker.visible = false; clabel.style.display = 'none'; },
+  focusCustom() { flyToCustom(); },
   clearSelection() { selectedId = -1; rebuildStyle(); clearSelectionGraphics(); label.style.display = 'none'; },
   setObserver(lat, lon, r) { setObserver(lat, lon, r); },
   focusObserver() {

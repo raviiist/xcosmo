@@ -91,6 +91,18 @@ fun FindScreen(nav: Nav) {
         if (Graph.catalog.size == 0) { Loading(if (status.loading) t("downloading_orbits") else t("no_data_yet")); return@Column }
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp)) {
             if (query.isBlank() && tag == null) {
+                item {
+                    com.dhruvaxtechnologies.xcosmo.ui.components.HudPanel(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 4.dp), accent = X.Rose,
+                        onClick = { nav.push(Route.Hpop) }) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(t("hpop_title"), style = MaterialTheme.typography.titleSmall, color = X.Text)
+                                Text(t("hpop_card_text"), style = MaterialTheme.typography.bodySmall, color = X.TextDim)
+                            }
+                            Text("›", style = MaterialTheme.typography.headlineSmall, color = X.Rose)
+                        }
+                    }
+                }
                 item { SectionHeader(t("pinned") + " · ${pinned.size}", accent = X.Yellow) }
                 if (pinned.isEmpty()) item { Text(t("pinned_empty"), style = MaterialTheme.typography.bodyMedium, color = X.TextDim) }
                 items(pinned, key = { "p${it.id}" }) { ObjectRow(it, true, nav) }

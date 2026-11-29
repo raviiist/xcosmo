@@ -58,6 +58,7 @@ import com.dhruvaxtechnologies.xcosmo.orbit.Pass
 import com.dhruvaxtechnologies.xcosmo.ui.components.StarField
 import com.dhruvaxtechnologies.xcosmo.ui.screens.EventsScreen
 import com.dhruvaxtechnologies.xcosmo.ui.screens.FindScreen
+import com.dhruvaxtechnologies.xcosmo.ui.screens.HpopScreen
 import com.dhruvaxtechnologies.xcosmo.ui.screens.LanguageScreen
 import com.dhruvaxtechnologies.xcosmo.ui.screens.LaunchDetailScreen
 import com.dhruvaxtechnologies.xcosmo.ui.screens.OnboardingScreen
@@ -86,6 +87,7 @@ sealed class Route {
     data object Settings : Route()
     data object Unlock : Route()
     data object Sources : Route()
+    data object Hpop : Route()
 }
 
 /** App-wide navigation: bottom tabs + a stack of detail screens on top. */
@@ -224,6 +226,7 @@ fun AppRoot(nav: Nav) {
                         Route.Settings -> SettingsScreen(nav)
                         Route.Unlock -> UnlockScreen(nav)
                         Route.Sources -> SourcesScreen(nav)
+                        Route.Hpop -> HpopScreen(nav)
                     }
                 }
             }

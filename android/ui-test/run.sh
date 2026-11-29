@@ -81,6 +81,14 @@ scroll_down; shot 62-settings-3
 adb shell input keyevent KEYCODE_BACK; sleep 1
 log "7. globe (WebGL on the emulator's software GPU — slow, just a look)"
 adb shell am force-stop $PKG; adb shell am start -W -n $PKG/.ui.MainActivity >/dev/null; sleep 75; shot 80-globe-live 2
+log "7b. HPOP — orbit from state vector (ISS example), then on the live globe"
+tap "FIND"; sleep 2; tap "Orbit from state vector"; shot 90-hpop 3
+tap "ISS now"; shot 91-hpop-iss
+scroll_down; scroll_down; scroll_down; tap "COMPUTE ORBIT"; sleep 25; shot 92-hpop-result 2
+scroll_down; shot 93-hpop-result-2
+scroll_down; shot 94-hpop-passes
+tap "SHOW ORBIT ON 3-D GLOBE"; sleep 20; shot 95-hpop-globe 2
+tap "Hide catalogue"; sleep 8; shot 96-hpop-globe-only 2
 log "8. hindi"
 tap "Settings"; tap "हिन्दी"; adb shell input keyevent KEYCODE_BACK; sleep 2; shot 70-hindi-orbit
 adb logcat -d > "$OUT/logcat.txt"
