@@ -348,11 +348,14 @@ always_above_count=%1 siempre arriba
 hide=Ocultar
 show=Mostrar
 some_sources_failed=No se pudo acceder a algunas fuentes
-orbit_view_hint=Órbita de este objeto · arrastra para girar, pellizca para ampliar · trazo amarillo = traza en tierra, círculo = zona que lo ve
+orbit_view_hint=La Tierra solo con este objeto: órbita completa, traza en tierra (amarilla) y zona que lo ve
 crash_title=XCosmo se cerró inesperadamente
 crash_text=Lo sentimos: la app se detuvo la última vez. ¿Enviar el informe técnico al desarrollador? (No contiene datos personales.)
 send_report=Enviar informe
 send_diagnostics=Enviar diagnóstico al desarrollador
 globe_unavailable=El globo 3D no pudo iniciarse en este teléfono. Todo lo demás funciona.
+orbit_3d=Vista 3D de la órbita
+only_this=Solo %1
+show_all=Mostrar todo
 """)
 }

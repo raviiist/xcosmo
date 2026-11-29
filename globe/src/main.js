@@ -480,6 +480,13 @@ function flyTo(s) {
   const pv = propagate(s.rec, new Date(simMs));
   if (!pv.position) return;
   const p = new THREE.Vector3(pv.position.x / RE, pv.position.y / RE, pv.position.z / RE);
+  if (filter.onlyIds && filter.onlyIds.size === 1 && pv.velocity) {
+    // solo orbit view: look from above the orbit plane so the whole ellipse is visible
+    const rp = p.clone().normalize();
+    const n = rp.clone().cross(new THREE.Vector3(pv.velocity.x, pv.velocity.y, pv.velocity.z)).normalize();
+    startFlight(n.multiplyScalar(0.8).add(rp.multiplyScalar(0.6)).normalize().multiplyScalar(Math.max(p.length() * 2.9, 4.3)));
+    return;
+  }
   const dist = Math.max(p.length() * 1.9, 2.6);
   startFlight(p.clone().normalize().multiplyScalar(dist));
 }

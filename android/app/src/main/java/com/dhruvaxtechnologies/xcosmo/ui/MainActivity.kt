@@ -7,7 +7,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
@@ -97,7 +96,10 @@ class Nav {
     var globeFocus by mutableStateOf<Int?>(null)
     fun push(r: Route) { stack.add(r) }
     fun pop(): Boolean = if (stack.isNotEmpty()) { stack.removeAt(stack.lastIndex); true } else false
-    fun showOnGlobe(id: Int) { stack.clear(); globeFocus = id; tab = Tab.ORBIT }
+    /** Only this object on the globe (its orbit, track, footprint) — "3-D orbit view". */
+    var globeSolo by mutableStateOf(false)
+    var soloId by mutableStateOf<Int?>(null)
+    fun showOnGlobe(id: Int, solo: Boolean = false) { stack.clear(); globeSolo = solo; globeFocus = id; tab = Tab.ORBIT }
 }
 
 class MainActivity : ComponentActivity() {
@@ -110,7 +112,13 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         if (intent?.getBooleanExtra("xc_test_noglobe", false) == true) com.dhruvaxtechnologies.xcosmo.ui.globe.GlobeHost.disabledForTest = true
         handleIntent(intent)
-        setContent {
+        // Native globe (WebView) BEHIND the Compose UI; Compose draws on top with transparent gaps.
+        val root = android.widget.FrameLayout(this)
+        val compose = androidx.compose.ui.platform.ComposeView(this)
+        root.addView(compose, android.widget.FrameLayout.LayoutParams(-1, -1))
+        setContentView(root)
+        com.dhruvaxtechnologies.xcosmo.ui.globe.GlobeHost.attach(root)
+        compose.setContent {
             val lang by Graph.prefs.language.collectAsStateWithLifecycle()
             val onboarded by Graph.prefs.onboarded.collectAsStateWithLifecycle()
             CompositionLocalProvider(
@@ -118,7 +126,7 @@ class MainActivity : ComponentActivity() {
                 LocalLayoutDirection provides if (lang == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr,
             ) {
                 XTheme(lang) {
-                    Box(Modifier.fillMaxSize().background(X.Void)) {
+                    Box(Modifier.fillMaxSize()) {
                         when {
                             lang.isBlank() -> LanguageScreen(onDone = { Graph.prefs.setLanguage(it) })
                             !onboarded -> OnboardingScreen(onDone = {
@@ -132,6 +140,11 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onDestroy() {
+        com.dhruvaxtechnologies.xcosmo.ui.globe.GlobeHost.detach()
+        super.onDestroy()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -182,7 +195,7 @@ fun AppRoot(nav: Nav) {
                 // The 3-D globe lives here permanently, OUTSIDE any animated/alpha layer: a WebView drawn
                 // inside a Compose graphics layer (e.g. AnimatedContent fades) renders blank and flickers.
                 val tab = nav.tab
-                com.dhruvaxtechnologies.xcosmo.ui.globe.GlobeLayer(visible = tab == Tab.ORBIT && nav.stack.isEmpty(), modifier = Modifier.fillMaxSize())
+                com.dhruvaxtechnologies.xcosmo.ui.globe.GlobeSlot(visible = tab == Tab.ORBIT && nav.stack.isEmpty(), modifier = Modifier.fillMaxSize())
                 if (tab != Tab.ORBIT) StarField()
                 Box(Modifier.fillMaxSize().statusBarsPadding()) {
                     when (tab) {

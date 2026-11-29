@@ -122,7 +122,11 @@ fun OrbitScreen(nav: Nav) {
     LaunchedEffect(borders, rings) { GlobeHost.jsSticky("borders", "XCG.setBorders($borders);XCG.setRings($rings)") }
     LaunchedEffect(nav.globeFocus, loaded) {
         val f = nav.globeFocus
-        if (f != null && loaded > 0) { GlobeHost.js("XCG.select($f,true)"); GlobeHost.selected.value = f; nav.globeFocus = null }
+        if (f != null && loaded > 0) {
+            if (nav.globeSolo) { nav.soloId = f; GlobeHost.jsSticky("solo", "XCG.setFilter({onlyIds:[$f]})") }
+            else if (nav.soloId != null) { nav.soloId = null; GlobeHost.jsSticky("solo", "XCG.setFilter({onlyIds:null})") }
+            GlobeHost.js("XCG.select($f,true)"); GlobeHost.selected.value = f; nav.globeFocus = null
+        }
     }
     LaunchedEffect(catVersion, place) {
         while (true) {
@@ -171,6 +175,14 @@ fun OrbitScreen(nav: Nav) {
                 HudChip("MEO ${stats.meo}", fMeo, { p.setFilter("MEO", !fMeo) }, X.Amber)
                 HudChip("GEO ${stats.geo}", fGeo, { p.setFilter("GEO", !fGeo) }, X.Violet)
                 HudChip("HEO ${stats.heo}", fHeo, { p.setFilter("HEO", !fHeo) }, X.Lime)
+            }
+            nav.soloId?.let { sid ->
+                Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    HudChip(t("only_this", Graph.catalog.get(sid)?.name ?: "#$sid"), true, {}, X.Yellow)
+                    HudChip(t("show_all"), false, {
+                        nav.soloId = null; GlobeHost.jsSticky("solo", "XCG.setFilter({onlyIds:null})")
+                    }, X.Cyan)
+                }
             }
             AnimatedVisibility(showFilters) {
                 HudPanel(Modifier.fillMaxWidth().padding(top = 8.dp), padding = androidx.compose.foundation.layout.PaddingValues(10.dp)) {

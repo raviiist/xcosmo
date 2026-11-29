@@ -12,10 +12,9 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.webkit.WebViewAssetLoader
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.json.JSONObject
@@ -60,8 +59,9 @@ object GlobeHost {
     val simTimeMs = MutableStateFlow(System.currentTimeMillis())
     /** Times the WebView's renderer/GPU process died or the WebGL context was lost this session. */
     val failures = MutableStateFlow(0)
-    /** Bumped to make the globe layer build a fresh WebView after a renderer crash. */
-    val generation = MutableStateFlow(0)
+    private var container: android.widget.FrameLayout? = null
+    private var visibleNow = false
+    private var bounds = android.graphics.Rect()
     val lite: Boolean get() = failures.value >= 1
     private var loadedVersion = -1
     /** Set only by the emulator UI test (software GPU is too slow for WebGL). */
@@ -138,7 +138,55 @@ object GlobeHost {
         return w
     }
 
-    /** Drop the dead WebView; the layer builds a new (lighter) one unless it keeps failing. */
+    /**
+     * The globe WebView is a plain Android View placed BEHIND the Compose UI (sibling in the
+     * activity's FrameLayout) — not inside Compose. WebGL in a WebView nested in Compose can render
+     * blank, flicker or crash; as a normal view it behaves like in any browser app.
+     */
+    fun attach(c: android.widget.FrameLayout) {
+        container = c
+        if (disabledForTest || failures.value >= 3) return
+        val w = webView(c.context)
+        c.addView(w, 0, android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.MATCH_PARENT, android.widget.FrameLayout.LayoutParams.MATCH_PARENT))
+        w.visibility = if (visibleNow) android.view.View.VISIBLE else android.view.View.INVISIBLE
+        applyLayout()
+    }
+
+    fun detach() {
+        web?.let { (it.parent as? ViewGroup)?.removeView(it) }
+        container = null
+    }
+
+    /** Show/hide; hidden globe is paused so it costs no GPU. */
+    fun setVisible(v: Boolean) {
+        visibleNow = v
+        web?.let { w ->
+            w.visibility = if (v) android.view.View.VISIBLE else android.view.View.INVISIBLE
+            if (v) { w.onResume(); w.resumeTimers() } else w.onPause()
+        }
+    }
+
+    /** Place the globe in the given window rectangle (the area between the status and bottom bars). */
+    fun setBounds(r: android.graphics.Rect) {
+        if (r == bounds) return
+        bounds = android.graphics.Rect(r)
+        applyLayout()
+    }
+
+    private fun applyLayout() {
+        val w = web ?: return
+        val c = container ?: return
+        if (bounds.isEmpty) return
+        val lp = (w.layoutParams as? android.widget.FrameLayout.LayoutParams)
+            ?: android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.MATCH_PARENT, android.widget.FrameLayout.LayoutParams.MATCH_PARENT)
+        val loc = IntArray(2); c.getLocationInWindow(loc)
+        lp.width = bounds.width(); lp.height = bounds.height()
+        lp.leftMargin = bounds.left - loc[0]; lp.topMargin = bounds.top - loc[1]
+        w.layoutParams = lp
+        setVisible(visibleNow)
+    }
+
+    /** Drop the dead WebView and build a new (lighter) one, unless it keeps failing. */
     fun rendererGone(why: String) {
         com.dhruvaxtechnologies.xcosmo.Diagnostics.log("globe $why")
         val w = web ?: return
@@ -149,7 +197,13 @@ object GlobeHost {
         loaded.value = 0
         runCatching { (w.parent as? ViewGroup)?.removeView(w); w.destroy() }
         failures.value = failures.value + 1
-        if (failures.value < 3) generation.value = generation.value + 1
+        val c = container
+        if (failures.value < 3 && c != null) main.postDelayed({
+            if (web == null && container != null) {
+                attach(c)
+                reloadCatalog(com.dhruvaxtechnologies.xcosmo.Graph.catalog.version.value, com.dhruvaxtechnologies.xcosmo.Graph.catalog.globeFile)
+            }
+        }, 800)
     }
 
     /** Re-send state after a rebuild (pins, filters, observer are re-pushed by OrbitScreen effects). */
@@ -160,70 +214,15 @@ object GlobeHost {
 }
 
 /**
- * The app's single 3-D globe, kept alive under the tabs. Hidden (and paused) when another tab or a
- * detail page is on top, so only one WebGL context is busy at a time.
+ * Marks where the globe should appear. The globe itself is the native WebView behind the Compose
+ * UI; this slot tells it its rectangle and whether it should be visible.
  */
 @Composable
-fun GlobeLayer(visible: Boolean, modifier: Modifier = Modifier) {
-    if (GlobeHost.disabledForTest) return
-    val gen by GlobeHost.generation.collectAsState()
-    val failures by GlobeHost.failures.collectAsState()
-    if (failures >= 3) return
-    androidx.compose.runtime.key(gen) {
-        AndroidView(factory = { ctx -> GlobeHost.webView(ctx) }, modifier = modifier, update = { w ->
-            w.visibility = if (visible) android.view.View.VISIBLE else android.view.View.INVISIBLE
-            if (visible) w.onResume() else w.onPause()
-        })
-        androidx.compose.runtime.LaunchedEffect(gen) {
-            if (gen > 0) GlobeHost.reloadCatalog(com.dhruvaxtechnologies.xcosmo.Graph.catalog.version.value, com.dhruvaxtechnologies.xcosmo.Graph.catalog.globeFile)
-        }
-    }
-}
-
-/** Bridge for the small single-object orbit view. */
-class OrbitViewBridge(private val onBoot: () -> Unit) {
-    @JavascriptInterface fun onBoot() { Handler(Looper.getMainLooper()).post(onBoot) }
-    @JavascriptInterface fun onReady(count: String) {}
-    @JavascriptInterface fun onSelect(id: Int) {}
-    @JavascriptInterface fun onError(msg: String) { android.util.Log.w("XCOrbit", msg) }
-    @JavascriptInterface fun onTime(ms: String) {}
-    @JavascriptInterface fun onStats(json: String) {}
-}
-
-/**
- * Earth with ONE object and its full orbit, ground track and coverage circle — used on the
- * satellite page. (The main globe shows every object as dots; an orbit appears only for the
- * object you select.) Separate small WebView, destroyed when the page closes.
- */
-@SuppressLint("SetJavaScriptEnabled")
-@Composable
-fun SingleOrbitView(row: String, id: Int, observer: Pair<Double, Double>?, modifier: Modifier = Modifier) {
-    if (GlobeHost.disabledForTest) { androidx.compose.foundation.layout.Box(modifier); return }
-    AndroidView(modifier = modifier, factory = { ctx ->
-        val app = ctx.applicationContext
-        val loader = WebViewAssetLoader.Builder().addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(app)).build()
-        val w = WebView(ctx)
-        w.setBackgroundColor(Color.rgb(1, 2, 10))
-        w.settings.javaScriptEnabled = true
-        w.settings.allowFileAccess = false
-        w.settings.allowContentAccess = false
-        w.isVerticalScrollBarEnabled = false
-        w.overScrollMode = WebView.OVER_SCROLL_NEVER
-        w.addJavascriptInterface(OrbitViewBridge {
-            val obs = observer?.let { "XCG.setObserver(${it.first},${it.second},16);" } ?: ""
-            w.evaluateJavascript("try{XCG.loadRows([$row],$id);${obs}XCG.setRings(true);XCG.setAutoRotate(true);}catch(e){}", null)
-        }, "XC")
-        w.webViewClient = object : WebViewClient() {
-            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
-                loader.shouldInterceptRequest(request.url)
-            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean = true
-            override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
-                com.dhruvaxtechnologies.xcosmo.Diagnostics.log("orbit view renderer gone (crashed=${detail.didCrash()})")
-                runCatching { (view.parent as? ViewGroup)?.removeView(view); view.destroy() }
-                return true
-            }
-        }
-        w.loadUrl("https://appassets.androidplatform.net/assets/globe/index.html?lite=1")
-        w
-    }, onRelease = { runCatching { it.destroy() } })
+fun GlobeSlot(visible: Boolean, modifier: Modifier = Modifier) {
+    androidx.compose.foundation.layout.Box(modifier.onGloballyPositioned { c ->
+        val r = c.boundsInWindow()
+        GlobeHost.setBounds(android.graphics.Rect(r.left.toInt(), r.top.toInt(), r.right.toInt(), r.bottom.toInt()))
+    })
+    androidx.compose.runtime.LaunchedEffect(visible) { GlobeHost.setVisible(visible) }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { GlobeHost.setVisible(false) } }
 }

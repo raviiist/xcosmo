@@ -108,12 +108,17 @@ fun SatelliteScreen(nav: Nav, id: Int) {
                     .forEach { TagPill(it.replace("-", " "), X.Violet) }
                 if (id in pins) TagPill(t("pinned"), X.Yellow)
             }
-            // ---- orbit around Earth (this object only) ----
-            val row = remember(e) { Graph.catalog.globeRow(e) }
-            HudPanel(Modifier.fillMaxWidth().padding(top = 10.dp), accent = color, padding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
-                com.dhruvaxtechnologies.xcosmo.ui.globe.SingleOrbitView(row, id, place?.let { it.lat to it.lon },
-                    Modifier.fillMaxWidth().height(300.dp))
-                Text(t("orbit_view_hint"), style = MaterialTheme.typography.labelSmall, color = X.TextFaint, modifier = Modifier.padding(8.dp))
+            // ---- 3-D orbit view: the globe with ONLY this object, its orbit, ground track and footprint ----
+            HudPanel(Modifier.fillMaxWidth().padding(top = 10.dp), accent = color, onClick = { nav.showOnGlobe(id, solo = true) }) {
+                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    com.dhruvaxtechnologies.xcosmo.ui.components.GlyphRing(44.dp, color = color, speedMs = (e.periodMin * 60).toInt().coerceIn(4000, 30000))
+                    androidx.compose.foundation.layout.Spacer(Modifier.padding(start = 12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(t("orbit_3d"), style = MaterialTheme.typography.titleSmall, color = X.Text)
+                        Text(t("orbit_view_hint"), style = MaterialTheme.typography.bodySmall, color = X.TextDim)
+                    }
+                    Text("›", style = MaterialTheme.typography.headlineSmall, color = color)
+                }
             }
             // ---- live ----
             SectionHeader(t("live_now"), accent = X.Lime)
