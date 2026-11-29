@@ -36,7 +36,7 @@
 == shot 33-sat-profile
 == shot 34-sat-profile-2
 == shot 35-sat-profile-3
-== tap 'PASS SCHEDULE OVER GROUND STATIONS' at 540 802
+== tap 'PASS SCHEDULE OVER GROUND STATIONS' at 540 643
 == shot 36-stations
 == shot 37-stations-2
 == 5. watch + space
@@ -60,6 +60,6 @@
 == shot 80-globe-live
 == 8. hindi
 == tap 'Settings' at 980 218
-== NOT FOUND: 'हिन्दी'
+== tap 'हिन्दी' at 362 435
 == shot 70-hindi-orbit
 == done
