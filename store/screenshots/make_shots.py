@@ -20,12 +20,12 @@ CYAN, VIOLET, ROSE, TEXT, DIM = (61, 245, 255), (199, 125, 255), (255, 90, 122),
 SHOTS = [
     ("80-globe-live.png", "EVERY SATELLITE, LIVE", "19,000+ satellites & debris on a 3-D globe · LEO · MEO · GEO", CYAN),
     ("20-passes.png", "WHAT PASSES OVER YOU", "Any place, any time · rise, set, max elevation, visibility", VIOLET),
-    ("23-pass-detail.png", "WHERE TO LOOK", "Sky plot, live countdown, add to calendar", CYAN),
     ("34-sat-profile-2.png", "PAYLOAD & MISSION", "What each satellite carries — orbit, TLE, owner, launch", VIOLET),
-    ("94-hpop-passes.png", "ORBIT FROM A STATE VECTOR", "High-precision HPOP: EGM96, Sun & Moon, drag, SRP", ROSE),
+    ("92-hpop-result.png", "ORBIT FROM A STATE VECTOR", "High-precision HPOP: EGM96, Sun & Moon, drag, SRP", ROSE),
     ("95-hpop-globe.png", "YOUR ORBIT ON THE GLOBE", "Propagated path, ground track, time machine", ROSE),
-    ("36-stations.png", "GROUND-STATION SCHEDULES", "AOS / LOS over ISRO and worldwide stations", CYAN),
-    ("50-launches.png", "LAUNCHES · SKY · DEEP SPACE", "Countdowns, meteor showers, asteroids, space weather", VIOLET),
+    ("50-launches.png", "EVERY LAUNCH, EVERY DAY", "Countdowns, missions, rockets — Indian launches filter", CYAN),
+    ("52-deep-space.png", "ASTEROIDS & DEEP SPACE", "Close approaches, impact-risk list, comets, fireballs", VIOLET),
+    ("51-sky-events.png", "SKY EVENTS FOR YOUR PLACE", "Meteor showers, eclipses, Moon phase — with alerts", CYAN),
 ]
 
 
