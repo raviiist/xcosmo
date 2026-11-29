@@ -110,7 +110,11 @@ fun HpopScreen(nav: Nav) {
     fun setVals(v: List<Double>) { for (i in 0..5) vals[i] = fmtInput(v[i]) }
 
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader(t("hpop_title"), "HPOP", onBack = { nav.pop() })
+        ScreenHeader(t("hpop_title"), "HPOP", onBack = { nav.pop() }) {
+            (st as? HpopState.Done)?.out?.let { o ->
+                com.dhruvaxtechnologies.xcosmo.ui.export.ExportAction("HPOP — " + o.input.name, "hpop-" + o.input.name) { com.dhruvaxtechnologies.xcosmo.ui.export.Tables.hpop(o) }
+            }
+        }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp)) {
             if (!full) { LockedCard(t("hpop_title"), { nav.push(Route.Unlock) }); return@Column }
             Text(t("hpop_card_text"), style = MaterialTheme.typography.bodySmall, color = X.TextDim)

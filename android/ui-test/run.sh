@@ -65,6 +65,9 @@ type_text "ISS"; adb shell input keyevent KEYCODE_BACK; shot 32-search-iss
 tap "ISS (ZARYA)"; shot 33-sat-profile 6
 scroll_down; shot 34-sat-profile-2
 scroll_down; shot 35-sat-profile-3
+tap "Export"; shot 38-export-dialog 2
+tap "SAVE TO PHONE"; shot 39-export-saved 2
+adb shell ls -l /sdcard/Download/XCosmo/ >> "$OUT/steps.txt" 2>&1 || true
 tap "PASS SCHEDULE OVER GROUND STATIONS"; shot 36-stations 8
 scroll_down; shot 37-stations-2
 adb shell input keyevent KEYCODE_BACK; sleep 1
@@ -78,6 +81,9 @@ tap "Space weather"; shot 53-weather
 log "6. settings"
 tap "ORBIT"; sleep 3
 tap "Settings"; shot 60-settings
+for i in 1 2 3 4 5 6; do scroll_down; done
+for i in 1 2 3 4 5 6 7; do tap "XCosmo 1."; done; shot 61-signature 3
+adb shell input keyevent KEYCODE_BACK; sleep 1
 scroll_down; shot 61-settings-2
 scroll_down; shot 62-settings-3
 adb shell input keyevent KEYCODE_BACK; sleep 1

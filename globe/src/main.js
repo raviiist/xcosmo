@@ -527,6 +527,14 @@ function buildCustom() {
   const orbit = [];
   for (let i = a; i <= b; i++) orbit.push(new THREE.Vector3(custom.p[3 * i] / RE, custom.p[3 * i + 1] / RE, custom.p[3 * i + 2] / RE));
   customGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(orbit), new THREE.LineBasicMaterial({ color: CUSTOM_COLOR, transparent: true, opacity: 0.9 })));
+  // a thin glowing tube so the propagated orbit stands out among thousands of dots
+  if (orbit.length > 3) {
+    const curve = new THREE.CatmullRomCurve3(orbit);
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.min(600, orbit.length * 2), LITE ? 0.006 : 0.0075, 6, false),
+      new THREE.MeshBasicMaterial({ color: CUSTOM_COLOR, transparent: true, opacity: 0.55, depthWrite: false }));
+    tube.renderOrder = 5;
+    customGroup.add(tube);
+  }
   // ground track: one period back and one ahead, Earth-fixed
   let ga = Math.max(0, Math.floor((simMs - per - custom.t0) / custom.dt)), gb = Math.min(custom.n - 1, Math.ceil((simMs + per - custom.t0) / custom.dt));
   const segs = []; let cur = [], prevLon = null;

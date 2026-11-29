@@ -177,6 +177,7 @@ fun OrbitScreen(nav: Nav) {
                 }
                 IconButton(onClick = { showFilters = !showFilters }) { Icon(Icons.Filled.FilterAlt, t("filters"), tint = if (showFilters) X.Cyan else X.TextDim) }
                 IconButton(onClick = { GlobeHost.js("XCG.resetView()") }) { Icon(Icons.Filled.CenterFocusStrong, t("reset_view"), tint = X.TextDim) }
+                com.dhruvaxtechnologies.xcosmo.ui.export.ExportAction("XCosmo — 3-D globe", "globe", null)
                 IconButton(onClick = { nav.push(Route.Settings) }) { Icon(Icons.Filled.Settings, t("settings"), tint = X.TextDim) }
             }
             // regime counters (also act as quick filters)

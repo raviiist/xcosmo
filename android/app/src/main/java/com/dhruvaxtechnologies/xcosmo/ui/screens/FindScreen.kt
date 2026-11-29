@@ -73,7 +73,11 @@ fun FindScreen(nav: Nav) {
 
     Column(Modifier.fillMaxSize()) {
         ScreenHeader(t("find_title"), t("catalog_count", status.count.toString()) +
-            (if (status.updatedAtMs > 0) " · " + t("updated_at", Fmt.dateTime(status.updatedAtMs)) else ""))
+            (if (status.updatedAtMs > 0) " · " + t("updated_at", Fmt.dateTime(status.updatedAtMs)) else "")) {
+            com.dhruvaxtechnologies.xcosmo.ui.export.ExportAction(t("find_title") + (if (query.isNotBlank()) " — $query" else tag?.let { " — $it" } ?: ""), "catalog-" + (query.ifBlank { tag ?: "pinned" })) {
+                listOf(com.dhruvaxtechnologies.xcosmo.ui.export.Tables.catalog(if (query.isBlank() && tag == null) pinned else Graph.catalog.search(query, 5000, tag), "Objects"))
+            }
+        }
         OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(horizontal = 14.dp), singleLine = true,
             leadingIcon = { Icon(Icons.Filled.Search, null, tint = X.Cyan) },
             trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Filled.Clear, t("clear"), tint = X.TextDim) } },

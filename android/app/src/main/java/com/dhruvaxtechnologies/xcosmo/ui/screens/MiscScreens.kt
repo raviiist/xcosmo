@@ -170,6 +170,7 @@ fun SettingsScreen(nav: Nav) {
     var picking by remember { mutableStateOf(false) }
     var stEdit by remember { mutableStateOf(false) }
     var versionTaps by remember { mutableIntStateOf(0) }
+    var showSignature by remember { mutableStateOf(false) }
     fun replan() = Workers.replanSoon(ctx)
 
     Column(Modifier.fillMaxSize()) {
@@ -261,8 +262,12 @@ fun SettingsScreen(nav: Nav) {
                 Text(t("disclaimer_text"), style = MaterialTheme.typography.bodySmall, color = X.TextFaint)
                 Spacer(Modifier.height(8.dp))
                 Text("XCosmo ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) · DhruvaX Technologies",
-                    style = MaterialTheme.typography.labelSmall, color = X.TextFaint, modifier = Modifier.clickable { versionTaps++ })
-                if (versionTaps >= 7) Text("UA: " + com.dhruvaxtechnologies.xcosmo.data.Net.userAgent + "\nFeed: " + BuildConfig.FEED_BASE_URL +
+                    style = MaterialTheme.typography.labelSmall, color = X.TextFaint,
+                    modifier = Modifier.clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) {
+                        versionTaps++
+                        if (versionTaps == com.dhruvaxtechnologies.xcosmo.ui.components.Signature.TAPS) showSignature = true
+                    }.padding(vertical = 6.dp))
+                if (versionTaps >= 12) Text("UA: " + com.dhruvaxtechnologies.xcosmo.data.Net.userAgent + "\nFeed: " + BuildConfig.FEED_BASE_URL +
                     "\nSOCRATES: " + (Graph.feed.config.value.socratesUrl ?: p.getString("soc_url") ?: "auto"),
                     style = MaterialTheme.typography.labelSmall, color = X.TextFaint)
             }
@@ -270,6 +275,7 @@ fun SettingsScreen(nav: Nav) {
         }
     }
     if (picking) LocationPickerDialog(onDismiss = { picking = false }) { p.setPlace(it); picking = false; replan() }
+    if (showSignature) com.dhruvaxtechnologies.xcosmo.ui.components.SignatureDialog { showSignature = false }
 }
 
 // ------------------------------------------------------------------ unlock

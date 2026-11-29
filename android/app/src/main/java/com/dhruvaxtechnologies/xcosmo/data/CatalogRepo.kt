@@ -55,6 +55,9 @@ data class CatalogStatus(
  * supports 9-digit catalogue numbers). Optional: the user's own Space-Track account for the full
  * catalogue incl. all debris and rocket bodies.
  */
+/** Objects people usually mean when they type a short name (ISS, CSS, Hubble …). */
+private val FAMOUS = setOf(25544, 48274, 20580, 43013, 33591, 28654, 25338, 39084, 49260, 37849, 44804, 43226, 41765, 40069, 57320, 27424, 25994, 43205)
+
 class CatalogRepo(private val ctx: Context, private val prefs: Prefs) {
     companion object {
         private const val TAG = "Catalog"
@@ -321,9 +324,39 @@ class CatalogRepo(private val ctx: Context, private val prefs: Prefs) {
                 n.startsWith(q) || nc.startsWith(compact) -> starts += e
                 n.contains(q) || nc.contains(compact) || e.el.objectId.startsWith(q) -> contains += e
             }
-            if (starts.size >= limit) break
+            if (starts.size >= limit * 6) break
         }
-        return (starts + contains).take(limit)
+        // rank: well-known/pinned objects first (ISS (ZARYA) before its modules), then natural number order
+        val pins = prefs.pins.value
+        fun score(e: CatalogEntry): Int {
+            var sc = 0
+            if (e.name == q) sc -= 100
+            if (e.id in pins) sc -= 40
+            if (e.id in FAMOUS) sc -= 30
+            if (e.kind == ObjectKind.PAYLOAD || e.kind == ObjectKind.STATION) sc -= 5
+            if ("visual" in e.groups) sc -= 3
+            if (e.kind == ObjectKind.DEBRIS) sc += 10
+            return sc
+        }
+        val ranked = starts.sortedWith(compareBy<CatalogEntry> { score(it) }.then { a, b -> naturalCompare(a.name, b.name) })
+        return (ranked + contains.sortedWith { a, b -> naturalCompare(a.name, b.name) }).take(limit)
+    }
+
+    /** "STARLINK-2" < "STARLINK-10". */
+    private fun naturalCompare(a: String, b: String): Int {
+        var i = 0; var j = 0
+        while (i < a.length && j < b.length) {
+            val ca = a[i]; val cb = b[j]
+            if (ca.isDigit() && cb.isDigit()) {
+                var ei = i; while (ei < a.length && a[ei].isDigit()) ei++
+                var ej = j; while (ej < b.length && b[ej].isDigit()) ej++
+                val na = a.substring(i, ei).trimStart('0'); val nb = b.substring(j, ej).trimStart('0')
+                if (na.length != nb.length) return na.length - nb.length
+                val c = na.compareTo(nb); if (c != 0) return c
+                i = ei; j = ej
+            } else { if (ca != cb) return ca - cb; i++; j++ }
+        }
+        return (a.length - i) - (b.length - j)
     }
 
     /** Series suggestions, e.g. "STARLINK" → count of members. */

@@ -129,6 +129,9 @@ fun PassesScreen(nav: Nav) {
 
     Column(Modifier.fillMaxSize()) {
         ScreenHeader(t("passes_title"), pl?.let { it.label + " · " + Fmt.latLon(it.lat, it.lon) } ?: t("no_location")) {
+            pl?.let { plc -> com.dhruvaxtechnologies.xcosmo.ui.export.ExportAction(t("passes_title") + " — " + plc.name, "passes-" + plc.name) {
+                listOf(com.dhruvaxtechnologies.xcosmo.ui.export.Tables.passes(items.sortedBy { it.pass.aosJd }, plc.name, plc.lat, plc.lon, minEl))
+            } }
             IconButton(onClick = { refMs = null; nowMs = System.currentTimeMillis() }) { Icon(Icons.Filled.Refresh, t("refresh"), tint = X.TextDim) }
             IconButton(onClick = { nav.push(Route.Stations(null)) }) { Icon(Icons.Filled.SatelliteAlt, t("ground_stations"), tint = X.TextDim) }
         }

@@ -62,6 +62,9 @@ fun WatchScreen(nav: Nav) {
     Column(Modifier.fillMaxSize()) {
         ScreenHeader(t("watch_title"), t("watch_sub", pins.size.toString()) +
             (if (watch.updatedMs > 0) " · " + t("checked_at", Fmt.dateTime(watch.updatedMs)) else "")) {
+            com.dhruvaxtechnologies.xcosmo.ui.export.ExportAction(t("watch_title"), "collision-watch") {
+                listOf(com.dhruvaxtechnologies.xcosmo.ui.export.Tables.conjunctions(watch.conjunctions), com.dhruvaxtechnologies.xcosmo.ui.export.Tables.catalog(entries, "Pinned objects"))
+            }
             IconButton(onClick = { scope.launch { Graph.watch.refresh(force = true); Graph.watch.checkOrbitChanges(Graph.catalog) } }) {
                 Icon(Icons.Filled.Refresh, t("refresh"), tint = X.TextDim)
             }

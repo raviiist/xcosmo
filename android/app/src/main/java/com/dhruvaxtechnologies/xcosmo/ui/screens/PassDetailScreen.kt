@@ -16,6 +16,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -61,7 +64,12 @@ fun PassDetailScreen(nav: Nav, pass: Pass, observerOverride: Observer? = null, p
         else PassFinder.skyTrack(entry.el, obs, pass.aosJd, pass.losJd, if (pass.stationary) 24 else 80)
     }
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader(pass.name, t("pass_over", placeName ?: q?.placeName ?: place?.name ?: ""), onBack = { nav.pop() })
+        val pn = placeName ?: q?.placeName ?: place?.name ?: ""
+        ScreenHeader(pass.name, t("pass_over", pn), onBack = { nav.pop() }) {
+            com.dhruvaxtechnologies.xcosmo.ui.export.ExportAction(pass.name + " — " + pn, "pass-" + pass.name) {
+                listOf(com.dhruvaxtechnologies.xcosmo.ui.export.Tables.passTrack(pass, if (entry != null && obs != null) PassFinder.skyTrack(entry.el, obs, pass.aosJd, pass.losJd, 200) else track, obs, pn))
+            }
+        }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp)) {
             HudPanel(Modifier.fillMaxWidth()) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -77,6 +85,21 @@ fun PassDetailScreen(nav: Nav, pass: Pass, observerOverride: Observer? = null, p
             SectionHeader(t("pass_timing"))
             HudPanel(Modifier.fillMaxWidth()) {
                 val aos = Astro.millisFromJd(pass.aosJd); val tca = Astro.millisFromJd(pass.tcaJd); val los = Astro.millisFromJd(pass.losJd)
+                // live status line
+                var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
+                LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(1000); nowMs = System.currentTimeMillis() } }
+                val liveEl = remember(nowMs / 2000) {
+                    if (nowMs in aos..los && entry != null && obs != null)
+                        runCatching { com.dhruvaxtechnologies.xcosmo.orbit.Live.state(entry.sgp4(), Astro.jdFromMillis(nowMs), obs)?.el }.getOrNull()
+                    else null
+                }
+                val status = when {
+                    pass.stationary -> null
+                    nowMs < aos -> t("rises_in", Fmt.duration(aos - nowMs))
+                    nowMs <= los -> t("pass_now", liveEl?.let { Fmt.deg(it, 1) } ?: "—", Fmt.duration(los - nowMs))
+                    else -> t("pass_over_ago", Fmt.duration(nowMs - los))
+                }
+                status?.let { Text(it, style = MaterialTheme.typography.titleMedium, color = if (nowMs in aos..los) X.Lime else X.Cyan, modifier = Modifier.padding(bottom = 6.dp)) }
                 KeyValue(t("rise_aos"), if (pass.startsBeforeWindow) "≤ " + Fmt.timeSec(aos) else Fmt.timeSec(aos) + " · " + Astro.compass(pass.aosAz) + " " + Fmt.deg(pass.aosAz))
                 KeyValue(t("highest_tca"), Fmt.timeSec(tca) + " · " + Fmt.deg(pass.maxElDeg, 1) + " · " + Astro.compass(pass.tcaAz))
                 KeyValue(t("set_los"), if (pass.endsAfterWindow) "≥ " + Fmt.timeSec(los) else Fmt.timeSec(los) + " · " + Astro.compass(pass.losAz) + " " + Fmt.deg(pass.losAz))
@@ -107,6 +130,16 @@ fun PassDetailScreen(nav: Nav, pass: Pass, observerOverride: Observer? = null, p
             }
             Spacer(Modifier.height(8.dp))
             HudButton(t("sky_view"), { nav.push(Route.SkyView(pass.noradId)) }, Modifier.fillMaxWidth(), filled = false, accent = X.Violet)
+            if (!pass.stationary && Astro.millisFromJd(pass.losJd) > System.currentTimeMillis()) {
+                Spacer(Modifier.height(8.dp))
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                val desc = t("cal_pass_desc", Fmt.deg(pass.maxElDeg, 0), Astro.compass(pass.aosAz), Astro.compass(pass.tcaAz), Astro.compass(pass.losAz)) +
+                    (if (pass.visible) " · " + t("visible_naked_eye") else "")
+                HudButton(t("add_to_calendar"), {
+                    com.dhruvaxtechnologies.xcosmo.ui.CalendarAdd.open(ctx, "🛰 " + pass.name, Astro.millisFromJd(pass.aosJd), Astro.millisFromJd(pass.losJd),
+                        desc + "\n— XCosmo", pn)
+                }, Modifier.fillMaxWidth(), filled = false, accent = X.Lime)
+            }
             Spacer(Modifier.height(30.dp))
         }
     }

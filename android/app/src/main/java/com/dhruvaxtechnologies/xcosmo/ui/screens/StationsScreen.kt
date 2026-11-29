@@ -100,21 +100,9 @@ fun StationsScreen(nav: Nav, satIdArg: Int?) {
 
     Column(Modifier.fillMaxSize()) {
         ScreenHeader(t("stations_title"), satId?.let { Graph.catalog.get(it)?.name } ?: "", onBack = { nav.pop() }) {
-            IconButton(onClick = {
-                val r = result ?: return@IconButton
-                val name = satId?.let { Graph.catalog.get(it)?.name } ?: ""
-                val csv = buildString {
-                    append("Satellite,Station,AOS (UTC),TCA (UTC),LOS (UTC),Max elevation (deg),AOS az,LOS az,Duration (min)\n")
-                    r.forEach { sp ->
-                        fun u(jd: Double) = java.time.Instant.ofEpochMilli(Astro.millisFromJd(jd)).toString()
-                        append("\"$name\",\"${sp.station.name}\",${u(sp.pass.aosJd)},${u(sp.pass.tcaJd)},${u(sp.pass.losJd)},")
-                        append(String.format(java.util.Locale.US, "%.1f,%.0f,%.0f,%.1f\n", sp.pass.maxElDeg, sp.pass.aosAz, sp.pass.losAz, sp.pass.durationMin))
-                    }
-                    append("\nComputed by XCosmo with SGP4 from CelesTrak GP data. Station coordinates are approximate.\n")
-                }
-                ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain")
-                    .putExtra(Intent.EXTRA_SUBJECT, "Pass schedule — $name").putExtra(Intent.EXTRA_TEXT, csv), null))
-            }) { Icon(Icons.Filled.Share, t("share"), tint = X.TextDim) }
+            com.dhruvaxtechnologies.xcosmo.ui.export.ExportAction(t("stations_title") + " — " + (satId?.let { Graph.catalog.get(it)?.name } ?: ""), "stations-" + (satId ?: "")) {
+                listOf(com.dhruvaxtechnologies.xcosmo.ui.export.Tables.stationPasses(result.orEmpty().map { it.station.name to it.pass }, hours, minEl))
+            }
         }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp)) {
             if (!full) { LockedCard(t("lock_stations"), { nav.push(com.dhruvaxtechnologies.xcosmo.ui.Route.Unlock) }); return@Column }

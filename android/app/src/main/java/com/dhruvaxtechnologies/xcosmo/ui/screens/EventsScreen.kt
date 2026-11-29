@@ -90,6 +90,15 @@ fun EventsScreen(nav: Nav) {
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxSize()) {
         ScreenHeader(t("space_title"), t("space_sub")) {
+            val pl = Graph.prefs.place.value
+            com.dhruvaxtechnologies.xcosmo.ui.export.ExportAction(t("space_title"), listOf("launches", "sky-events", "deep-space", "space-weather")[sub.coerceIn(0, 3)]) {
+                when (sub) {
+                    0 -> Graph.launches.state.value.let { st -> listOf(com.dhruvaxtechnologies.xcosmo.ui.export.Tables.launches(st.upcoming, "Upcoming launches"), com.dhruvaxtechnologies.xcosmo.ui.export.Tables.launches(st.previous, "Recent launches")) }
+                    1 -> listOf(com.dhruvaxtechnologies.xcosmo.ui.export.Tables.skyEvents(SkyEvents.upcoming(System.currentTimeMillis(), 400, pl?.let { com.dhruvaxtechnologies.xcosmo.orbit.Observer(it.lat, it.lon, it.altM / 1000) })))
+                    2 -> Graph.deep.state.value.let { d -> com.dhruvaxtechnologies.xcosmo.ui.export.Tables.deepSpace(d.approaches, d.sentry, d.fireballs, d.comets) }
+                    else -> com.dhruvaxtechnologies.xcosmo.ui.export.Tables.weather(Graph.deep.state.value.weather)
+                }
+            }
             IconButton(onClick = { scope.launch { Graph.launches.load(force = true) }; scope.launch { Graph.deep.load(force = true) } }) {
                 Icon(Icons.Filled.Refresh, t("refresh"), tint = X.TextDim)
             }
@@ -220,6 +229,13 @@ fun LaunchDetailScreen(nav: Nav, id: String) {
                 }
             }
             Spacer(Modifier.height(10.dp))
+            if (l.netMs > now) {
+                com.dhruvaxtechnologies.xcosmo.ui.components.HudButton(t("add_to_calendar"), {
+                    com.dhruvaxtechnologies.xcosmo.ui.CalendarAdd.open(ctx, "🚀 " + l.name, l.netMs, maxOf(l.windowEndMs, l.netMs + 30 * 60_000),
+                        listOf(l.provider, l.rocket, l.mission, l.orbit, l.pageUrl).filter { it.isNotBlank() }.joinToString("\n") + "\n— XCosmo", l.location)
+                }, Modifier.fillMaxWidth(), accent = X.Lime)
+                Spacer(Modifier.height(8.dp))
+            }
             com.dhruvaxtechnologies.xcosmo.ui.components.HudButton(t("search_webcast"), {
                 openUrl(ctx, "https://www.youtube.com/results?search_query=" + java.net.URLEncoder.encode(l.name + " launch live", "UTF-8"))
             }, Modifier.fillMaxWidth(), filled = false)

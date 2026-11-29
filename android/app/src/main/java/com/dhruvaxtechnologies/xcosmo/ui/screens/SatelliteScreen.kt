@@ -75,6 +75,14 @@ fun SatelliteScreen(nav: Nav, id: Int) {
     var passes by remember(id, place) { mutableStateOf<List<Pass>?>(null) }
     LaunchedEffect(Unit) { while (true) { delay(1000); now = System.currentTimeMillis() } }
     LaunchedEffect(id) { satcat = Graph.catalog.satcat(id) }
+    var payload by remember(id, lang) { mutableStateOf<com.dhruvaxtechnologies.xcosmo.data.PayloadInfo?>(null) }
+    var payloadDone by remember(id, lang) { mutableStateOf(false) }
+    LaunchedEffect(id, lang) {
+        val en = Graph.catalog.get(id) ?: return@LaunchedEffect
+        payload = Graph.payload.get(id, en.name, en.el.objectId, lang, en.kind == com.dhruvaxtechnologies.xcosmo.orbit.ObjectKind.DEBRIS ||
+            en.kind == com.dhruvaxtechnologies.xcosmo.orbit.ObjectKind.ROCKET_BODY)
+        payloadDone = true
+    }
     LaunchedEffect(id, place, version) {
         val pl = place ?: return@LaunchedEffect
         val en = Graph.catalog.get(id) ?: return@LaunchedEffect
@@ -97,6 +105,9 @@ fun SatelliteScreen(nav: Nav, id: Int) {
 
     Column(Modifier.fillMaxSize()) {
         ScreenHeader(e.name, "NORAD ${e.id}" + (if (e.el.objectId.isNotBlank()) " · ${e.el.objectId}" else ""), onBack = { nav.pop() }) {
+            com.dhruvaxtechnologies.xcosmo.ui.export.ExportAction(e.name, e.name.ifBlank { "object-$id" }) {
+                com.dhruvaxtechnologies.xcosmo.ui.export.Tables.satellite(e, satcat, passes, payload, place?.name)
+            }
             IconButton(onClick = { Graph.prefs.togglePin(id); com.dhruvaxtechnologies.xcosmo.alerts.Workers.replanSoon(Graph.app) }) {
                 Icon(if (id in pins) Icons.Filled.PushPin else Icons.Outlined.PushPin, t("pin"), tint = if (id in pins) X.Yellow else X.TextDim)
             }
@@ -151,6 +162,11 @@ fun SatelliteScreen(nav: Nav, id: Int) {
             }
             ExplainerCard(Graph.feed.explainer("obj:$id", lang), Modifier.padding(top = 12.dp))
 
+            // ---- payload & mission ----
+            SectionHeader(if (e.kind == com.dhruvaxtechnologies.xcosmo.orbit.ObjectKind.DEBRIS || e.kind == com.dhruvaxtechnologies.xcosmo.orbit.ObjectKind.ROCKET_BODY)
+                t("what_is_this") else t("payload_mission"), accent = X.Violet)
+            PayloadCard(payload, payloadDone)
+
             // ---- next passes ----
             SectionHeader(t("next_passes_here", place?.name ?: "—"))
             when {
@@ -201,6 +217,20 @@ fun SatelliteScreen(nav: Nav, id: Int) {
                 KeyValue(t("element_epoch"), Fmt.dateTime(Astro.millisFromJd(e.el.epochJd)))
                 KeyValue(t("data_age"), Fmt.duration((e.epochAgeDays * 86400_000).toLong()), if (e.epochAgeDays > 7) X.Amber else X.Text)
                 if (e.epochAgeDays > 7) Text(t("old_elements_warning"), style = MaterialTheme.typography.bodySmall, color = X.Amber)
+                Spacer(Modifier.height(6.dp))
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                val tle = remember(e) { com.dhruvaxtechnologies.xcosmo.orbit.Tle.lines(e.el) }
+                Text(e.name + "\n" + tle.first + "\n" + tle.second, style = MaterialTheme.typography.labelSmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                    fontSize = androidx.compose.ui.unit.TextUnit(9f, androidx.compose.ui.unit.TextUnitType.Sp)), color = X.TextDim, softWrap = false,
+                    modifier = Modifier.horizontalScroll(rememberScrollState()))
+                val copied = t("hpop_copied")
+                Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    com.dhruvaxtechnologies.xcosmo.ui.components.HudChip(t("copy_tle"), false, {
+                        (ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager)
+                            .setPrimaryClip(android.content.ClipData.newPlainText("TLE", e.name + "\n" + tle.first + "\n" + tle.second))
+                        android.widget.Toast.makeText(ctx, copied, android.widget.Toast.LENGTH_SHORT).show()
+                    }, X.Cyan)
+                }
                 Spacer(Modifier.height(6.dp))
                 SourceChip(if ("spacetrack" in e.groups) Sources.spaceTrack else Sources.celestrakGp)
             }
@@ -265,3 +295,49 @@ fun ConjunctionRow(c: com.dhruvaxtechnologies.xcosmo.data.Conjunction, mine: Int
 }
 
 fun Modifier.clickableNoRipple(onClick: () -> Unit): Modifier = this.clickable(onClick = onClick)
+
+
+@Composable
+private fun PayloadCard(p: com.dhruvaxtechnologies.xcosmo.data.PayloadInfo?, done: Boolean) {
+    var expanded by remember(p) { mutableStateOf(false) }
+    HudPanel(Modifier.fillMaxWidth(), accent = X.Violet) {
+        when {
+            p == null && !done -> Text(t("payload_loading"), color = X.TextDim, style = MaterialTheme.typography.bodyMedium)
+            p == null -> Text(t("payload_none"), color = X.TextDim, style = MaterialTheme.typography.bodyMedium)
+            else -> {
+                if (p.imageUrl != null) {
+                    RemoteImage(p.imageUrl, Modifier.fillMaxWidth().height(150.dp).padding(bottom = 8.dp),
+                        androidx.compose.ui.layout.ContentScale.Fit)
+                }
+                p.headline?.takeIf { it != p.summary }?.let {
+                    Text(it.replaceFirstChar { c -> c.uppercase() }, style = MaterialTheme.typography.titleSmall, color = X.Text)
+                }
+                Text(p.summary, style = MaterialTheme.typography.bodyMedium, color = X.TextDim,
+                    maxLines = if (expanded) Int.MAX_VALUE else 6, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 4.dp).clickable { expanded = !expanded })
+                if (p.summary.length > 320) Text(if (expanded) t("show_less") else t("read_more"), color = X.Cyan,
+                    style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 2.dp).clickable { expanded = !expanded })
+                Spacer(Modifier.height(6.dp))
+                p.operator?.let { KeyValue(t("operator"), it) }
+                p.manufacturer?.let { KeyValue(t("manufacturer"), it) }
+                p.launchVehicle?.let { KeyValue(t("launch_vehicle"), it) }
+                p.massKg?.let { KeyValue(t("launch_mass"), String.format(Locale.US, "%,.0f kg", it)) }
+                if (p.types.isNotEmpty()) KeyValue(t("satellite_type"), p.types.joinToString(", "))
+                if (p.instruments.isNotEmpty()) {
+                    Text(t("instruments"), style = MaterialTheme.typography.labelMedium, color = X.TextDim, modifier = Modifier.padding(top = 6.dp))
+                    Text(p.instruments.joinToString("  ·  "), style = MaterialTheme.typography.bodySmall, color = X.Text)
+                }
+                if (p.family != null && p.family != p.summary) {
+                    Text((p.familyName ?: "") + " — " + p.family, style = MaterialTheme.typography.bodySmall, color = X.TextFaint,
+                        modifier = Modifier.padding(top = 6.dp))
+                }
+                Spacer(Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (p.pageUrl != null) SourceChip(Source("Wikipedia", p.pageUrl), label = "Wikipedia")
+                    if (p.sourceUrl != null) SourceChip(Source("Wikidata", p.sourceUrl), label = "Wikidata")
+                    if (p.pageUrl == null && p.sourceUrl == null) SourceChip(Source("XCosmo", "https://raviiist.github.io/xcosmo/"), label = t("built_in_note"))
+                }
+            }
+        }
+    }
+}

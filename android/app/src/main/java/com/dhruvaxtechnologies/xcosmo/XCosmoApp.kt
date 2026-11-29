@@ -25,6 +25,7 @@ object Graph {
     lateinit var deep: DeepSpaceRepo
     lateinit var feed: FeedRepo
     lateinit var watch: ConjunctionRepo
+    lateinit var payload: com.dhruvaxtechnologies.xcosmo.data.PayloadRepo
     lateinit var passes: PassService
     lateinit var billing: Billing
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -44,6 +45,7 @@ class XCosmoApp : Application() {
         Graph.deep = DeepSpaceRepo(this)
         Graph.feed = FeedRepo(this)
         Graph.watch = ConjunctionRepo(this, Graph.prefs, Graph.feed)
+        Graph.payload = com.dhruvaxtechnologies.xcosmo.data.PayloadRepo(this)
         Graph.passes = PassService(Graph.catalog)
         Graph.billing = Billing(this, Graph.scope)
         Notifier.createChannels(this)
