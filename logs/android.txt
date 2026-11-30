@@ -1,5 +1,5 @@
-run: https://github.com/raviiist/xcosmo/actions/runs/46378539997
-time: Mon Nov 30 08:09:13 UTC 2026
+run: https://github.com/raviiist/xcosmo/actions/runs/46382434432
+time: Mon Nov 30 08:37:52 UTC 2026
 status: success
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
@@ -14,33 +14,35 @@ Daemon will be stopped at the end of the build
 > Task :app:mapDebugSourceSetPaths
 > Task :app:generateDebugResources
 > Task :app:packageDebugResources
+> Task :app:mergeDebugResources
 > Task :app:createDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksDebug
-> Task :app:mergeDebugResources
 > Task :app:parseDebugLocalResources
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
-> Task :app:preDebugUnitTestBuild UP-TO-DATE
-> Task :app:javaPreCompileDebug
-> Task :app:javaPreCompileDebugUnitTest
 > Task :app:processDebugManifestForPackage
+> Task :app:javaPreCompileDebug
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest
 > Task :app:processDebugResources
 > Task :app:compileDebugKotlin
 > Task :app:compileDebugJavaWithJavac
 > Task :app:processDebugJavaRes
-> Task :app:bundleDebugClassesToCompileJar
 > Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
 > Task :app:compileDebugUnitTestKotlin
 > Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processDebugUnitTestJavaRes
 
-> Task :app:testDebugUnitTest FAILED
+> Task :app:testDebugUnitTest
 
 CustomObjectsTest > stateVectorFitsSgp4 FAILED
     java.lang.NumberFormatException at CustomObjectsTest.kt:58
 
 13 tests completed, 1 failed
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796025857515.json
+
+> Task :app:testDebugUnitTest FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796027506695.json
 
 FAILURE: Build failed with an exception.
 
@@ -51,7 +53,7 @@ Execution failed for task ':app:testDebugUnitTest'.
 * Try:
 > Run with --scan to get full insights.
 
-BUILD FAILED in 52s
+BUILD FAILED in 1m 8s
 26 actionable tasks: 26 executed
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
@@ -91,31 +93,31 @@ Daemon will be stopped at the end of the build
 > Task :app:checkDebugDuplicateClasses
 > Task :app:mergeDebugNativeLibs
 > Task :app:mergeLibDexDebug
-> Task :app:mergeDebugJavaResource
 
 > Task :app:stripDebugDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libimage_processing_util_jni.so, libsurface_util_jni.so. Run with --info option to learn more.
 
+> Task :app:mergeProjectDexDebug
 > Task :app:validateSigningDebug
 > Task :app:writeDebugAppMetadata
-> Task :app:mergeProjectDexDebug
 > Task :app:writeDebugSigningConfigVersions
 > Task :app:preReleaseBuild UP-TO-DATE
 > Task :app:mergeReleaseJniLibFolders
+> Task :app:mergeDebugJavaResource
 > Task :app:mergeReleaseNativeLibs
 > Task :app:buildKotlinToolingMetadata
 
 > Task :app:stripReleaseDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libimage_processing_util_jni.so, libsurface_util_jni.so. Run with --info option to learn more.
 
+> Task :app:extractReleaseNativeSymbolTables
 > Task :app:generateReleaseBuildConfig
 > Task :app:checkReleaseDuplicateClasses
-> Task :app:extractReleaseNativeSymbolTables
 > Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
 > Task :app:processReleaseNavigationResources
-> Task :app:checkReleaseAarMetadata
 > Task :app:generateReleaseResValues
 > Task :app:compileReleaseNavigationResources
+> Task :app:checkReleaseAarMetadata
 > Task :app:mapReleaseSourceSetPaths
 > Task :app:generateReleaseResources
 > Task :app:packageReleaseResources
@@ -138,10 +140,10 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:extractReleaseVersionControlInfo
 > Task :app:collectReleaseDependencies
 > Task :app:sdkReleaseDependencyData
-> Task :app:processReleaseResources
 > Task :app:validateSigningRelease
 > Task :app:writeReleaseAppMetadata
 > Task :app:writeReleaseSigningConfigVersions
+> Task :app:processReleaseResources
 > Task :app:configureReleaseDependencies
 > Task :app:preDevunlockedBuild UP-TO-DATE
 > Task :app:parseReleaseIntegrityConfig
@@ -157,8 +159,8 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:extractDevunlockedNativeSymbolTables
 > Task :app:processDevunlockedNavigationResources
 > Task :app:mergeDevunlockedNativeDebugMetadata NO-SOURCE
-> Task :app:generateDevunlockedResValues
 > Task :app:compileDevunlockedNavigationResources
+> Task :app:generateDevunlockedResValues
 > Task :app:mapDevunlockedSourceSetPaths
 > Task :app:generateDevunlockedResources
 > Task :app:packageDevunlockedResources
@@ -179,21 +181,21 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:extractDevunlockedVersionControlInfo
 > Task :app:mergeDevunlockedResources
 > Task :app:collectDevunlockedDependencies
+> Task :app:mergeExtDexDebug
 > Task :app:sdkDevunlockedDependencyData
 > Task :app:validateSigningDevunlocked
 > Task :app:writeDevunlockedAppMetadata
 > Task :app:writeDevunlockedSigningConfigVersions
 > Task :app:processDevunlockedResources
-> Task :app:mergeExtDexDebug
 > Task :app:packageDebug
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
 > Task :app:compileReleaseKotlin
 > Task :app:compileDevunlockedKotlin
+> Task :app:compileDevunlockedJavaWithJavac
 > Task :app:compileReleaseJavaWithJavac
 > Task :app:mergeReleaseGeneratedProguardFiles
 > Task :app:processReleaseJavaRes
-> Task :app:compileDevunlockedJavaWithJavac
 > Task :app:mergeDevunlockedGeneratedProguardFiles
 > Task :app:processDevunlockedJavaRes
 > Task :app:mergeReleaseJavaResource
@@ -205,22 +207,22 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:convertShrunkResourcesToBinaryRelease
 > Task :app:compileReleaseArtProfile
 > Task :app:optimizeReleaseResources
-> Task :app:packageReleaseBundle
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
+> Task :app:packageReleaseBundle
 > Task :app:signReleaseBundle
 > Task :app:produceReleaseBundleIdeListingFile
 > Task :app:createReleaseBundleListingFileRedirect
 > Task :app:bundleRelease
 > Task :app:minifyDevunlockedWithR8
-> Task :app:compileDevunlockedArtProfile
 > Task :app:convertShrunkResourcesToBinaryDevunlocked
+> Task :app:compileDevunlockedArtProfile
 > Task :app:optimizeDevunlockedResources
 > Task :app:packageDevunlocked
 > Task :app:createDevunlockedApkListingFileRedirect
 > Task :app:assembleDevunlocked
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1796025910217.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1796027574348.json
 
-BUILD SUCCESSFUL in 4m
+BUILD SUCCESSFUL in 4m 57s
 138 actionable tasks: 118 executed, 20 up-to-date
