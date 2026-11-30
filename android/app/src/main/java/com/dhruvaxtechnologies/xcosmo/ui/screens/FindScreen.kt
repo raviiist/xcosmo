@@ -54,7 +54,7 @@ import com.dhruvaxtechnologies.xcosmo.ui.components.TagPill
 import com.dhruvaxtechnologies.xcosmo.ui.theme.X
 
 private val QUICK = listOf(
-    "isro" to "ISRO", "stations" to "tag_stations", "starlink" to "Starlink", "oneweb" to "OneWeb", "kuiper" to "Kuiper",
+    "custom" to "tag_custom", "isro" to "ISRO", "stations" to "tag_stations", "starlink" to "Starlink", "oneweb" to "OneWeb", "kuiper" to "Kuiper",
     "qianfan" to "Qianfan", "gnss" to "tag_gnss", "weather" to "tag_weather", "visual" to "tag_bright", "last-30-days" to "tag_new",
     "cosmos-1408-debris" to "COSMOS 1408 DEB", "fengyun-1c-debris" to "FENGYUN 1C DEB", "iridium-33-debris" to "IRIDIUM 33 DEB",
     "cosmos-2251-debris" to "COSMOS 2251 DEB",
@@ -95,6 +95,19 @@ fun FindScreen(nav: Nav) {
         if (Graph.catalog.size == 0) { Loading(if (status.loading) t("downloading_orbits") else t("no_data_yet")); return@Column }
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp)) {
             if (query.isBlank() && tag == null) {
+                item {
+                    val nMy = com.dhruvaxtechnologies.xcosmo.data.CustomObjects.objects.collectAsStateWithLifecycle().value.size
+                    com.dhruvaxtechnologies.xcosmo.ui.components.HudPanel(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 4.dp), accent = X.Violet,
+                        onClick = { nav.push(Route.MyObjects) }) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(t("my_objects") + if (nMy > 0) " · $nMy" else "", style = MaterialTheme.typography.titleSmall, color = X.Text)
+                                Text(t("my_objects_card"), style = MaterialTheme.typography.bodySmall, color = X.TextDim)
+                            }
+                            Text("›", style = MaterialTheme.typography.headlineSmall, color = X.Violet)
+                        }
+                    }
+                }
                 item {
                     com.dhruvaxtechnologies.xcosmo.ui.components.HudPanel(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 4.dp), accent = X.Rose,
                         onClick = { nav.push(Route.Hpop) }) {

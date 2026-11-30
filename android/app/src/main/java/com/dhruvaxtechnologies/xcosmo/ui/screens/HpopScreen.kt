@@ -58,6 +58,7 @@ import com.dhruvaxtechnologies.xcosmo.ui.components.LockedCard
 import com.dhruvaxtechnologies.xcosmo.ui.components.ScreenHeader
 import com.dhruvaxtechnologies.xcosmo.ui.components.SectionHeader
 import com.dhruvaxtechnologies.xcosmo.ui.theme.X
+import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneOffset
@@ -337,6 +338,22 @@ private fun HpopResults(o: HpopOutput, compareId: Int?, nav: Nav) {
             Toast.makeText(ctx, copied, Toast.LENGTH_SHORT).show()
         }, Modifier.weight(1f))
     }
+    // keep this object: HPOP → SGP4 fit → appears in passes, schedules, globe, screening
+    val scopeSave = androidx.compose.runtime.rememberCoroutineScope()
+    var saving by remember(o.version) { mutableStateOf(false) }
+    var savedId by remember(o.version) { mutableStateOf<Int?>(null) }
+    val savedMsg = t("saved_to_my_objects")
+    if (savedId == null) HudButton(if (saving) t("computing") else t("save_to_my_objects"), {
+        if (saving) return@HudButton
+        saving = true
+        scopeSave.launch {
+            runCatching { com.dhruvaxtechnologies.xcosmo.data.CustomObjects.fromHpop(ctx, o) }
+                .onSuccess { savedId = it.id; Graph.catalog.reloadCustom(); Toast.makeText(ctx, savedMsg, Toast.LENGTH_SHORT).show() }
+                .onFailure { Toast.makeText(ctx, it.message ?: "error", Toast.LENGTH_LONG).show() }
+            saving = false
+        }
+    }, Modifier.fillMaxWidth().padding(top = 8.dp), filled = false, accent = X.Rose)
+    else HudButton(t("open_my_objects"), { nav.push(Route.MyObjects) }, Modifier.fillMaxWidth().padding(top = 8.dp), filled = false, accent = X.Rose)
     // passes over the user's location
     val minEl by Graph.prefs.minElevation.collectAsStateWithLifecycle()
     if (o.observer.isBlank()) {

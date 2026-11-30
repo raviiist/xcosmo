@@ -8,6 +8,10 @@ Writes site/feed/v1/:
   launches-upcoming.json   mirror of Launch Library 2 (fallback when the API's free limit is reached)
   launches-previous.json
   status.json              what happened in this run (errors are listed, never hidden)
+  gp/<group>.csv           mirror of CelesTrak GP element groups (every 3 h) — the app's fallback when
+                           CelesTrak is down or answers an error on a fresh install
+  satcat-min.csv           slim SATCAT (owner, launch, type …) for every mirrored object — fallback for
+                           the app's per-object CelesTrak SATCAT lookup
 
 Environment: GEMINI_API_KEY (optional — without it only config + mirrors are written),
              GEMINI_MODEL (optional, default gemini-2.5-flash).
@@ -248,7 +252,84 @@ def check_app_sources():
             status["errors"].append(f"{k}: {e}")
 
 
+
+# ---------------------------------------------------------------- CelesTrak mirror (fallback for the app)
+GP_GROUPS = ["active", "stations", "visual", "last-30-days", "cosmos-1408-debris", "fengyun-1c-debris",
+             "iridium-33-debris", "cosmos-2251-debris"]
+
+
+def gp_mirror():
+    """One request per group (CelesTrak policy: no more often than every 2 h). Falls back to the last published copy."""
+    ids = set()
+    ok = 0
+    for g in GP_GROUPS:
+        body = None
+        try:
+            code, text = get(f"https://celestrak.org/NORAD/elements/gp.php?GROUP={g}&FORMAT=csv", timeout=120)
+            if code == 200 and text.startswith("OBJECT_NAME"):
+                body = text
+                ok += 1
+            else:
+                status["errors"].append(f"CelesTrak {g}: HTTP {code} {text[:60]!r}")
+        except Exception as e:
+            status["errors"].append(f"CelesTrak {g}: {e}")
+        if body is None:
+            try:
+                code, text = get(LIVE + f"gp/{g}.csv", timeout=60)
+                if code == 200 and text.startswith("OBJECT_NAME"):
+                    body = text
+                    status["notes"].append(f"gp {g}: kept previous copy")
+            except Exception:
+                pass
+        if body is not None:
+            os.makedirs(os.path.join(OUT, "gp"), exist_ok=True)
+            with open(os.path.join(OUT, "gp", f"{g}.csv"), "w", encoding="utf-8") as f:
+                f.write(body)
+            hdr = body.split("\n", 1)[0].split(",")
+            try:
+                k = hdr.index("NORAD_CAT_ID")
+                for line in body.splitlines()[1:]:
+                    parts = line.split(",")
+                    if len(parts) > k and parts[k].strip().isdigit():
+                        ids.add(int(parts[k]))
+            except ValueError:
+                pass
+        time.sleep(2)
+    status["notes"].append(f"gp mirror: {ok}/{len(GP_GROUPS)} groups fresh, {len(ids)} objects")
+    # slim SATCAT for those objects
+    try:
+        code, text = get("https://celestrak.org/pub/satcat.csv", timeout=180)
+        if code != 200 or "NORAD_CAT_ID" not in text[:400]:
+            raise RuntimeError(f"HTTP {code}")
+        import csv, io
+        rows = csv.DictReader(io.StringIO(text))
+        cols = ["NORAD_CAT_ID", "OBJECT_TYPE", "OWNER", "LAUNCH_DATE", "LAUNCH_SITE", "DECAY_DATE", "OPS_STATUS_CODE", "RCS", "ORBIT_TYPE"]
+        out = io.StringIO()
+        w = csv.writer(out, lineterminator="\n")
+        w.writerow(cols)
+        n = 0
+        for r in rows:
+            try:
+                nid = int(r.get("NORAD_CAT_ID", ""))
+            except ValueError:
+                continue
+            if nid in ids:
+                w.writerow([r.get(c, "") for c in cols])
+                n += 1
+        save("satcat-min.csv", out.getvalue())
+        status["notes"].append(f"satcat-min: {n} rows")
+    except Exception as e:
+        status["errors"].append(f"SATCAT: {e}")
+        try:
+            code, text = get(LIVE + "satcat-min.csv", timeout=60)
+            if code == 200 and text.startswith("NORAD_CAT_ID"):
+                save("satcat-min.csv", text)
+        except Exception:
+            pass
+
 def main():
+    full = os.environ.get("FULL", "1") == "1"
+    gp_mirror()
     check_app_sources()
     # 1. config
     prev_cfg = load_previous("config.json") or {}
@@ -259,11 +340,11 @@ def main():
     upcoming = launches()
 
     # 3. explainers
-    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    key = os.environ.get("GEMINI_API_KEY", "").strip() if full else ""
     prev = (load_previous("explainers.json") or {}).get("items", {})
     items = {}
     if not key:
-        status["notes"].append("GEMINI_API_KEY not set — explainers not refreshed")
+        status["notes"].append("explainers kept from the last full run" if not full else "GEMINI_API_KEY not set — explainers not refreshed")
         old = load_previous("explainers.json")
         if old:
             save("explainers.json", old)

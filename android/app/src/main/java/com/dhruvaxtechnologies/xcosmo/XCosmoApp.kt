@@ -40,6 +40,7 @@ class XCosmoApp : Application() {
         Graph.app = this
         Diagnostics.install(this)
         Graph.prefs = Prefs(this)
+        com.dhruvaxtechnologies.xcosmo.data.CustomObjects.init(this)
         Graph.catalog = CatalogRepo(this, Graph.prefs)
         Graph.launches = LaunchRepo(this)
         Graph.deep = DeepSpaceRepo(this)

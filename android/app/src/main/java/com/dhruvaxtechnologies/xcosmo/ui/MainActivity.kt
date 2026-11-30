@@ -88,6 +88,7 @@ sealed class Route {
     data object Unlock : Route()
     data object Sources : Route()
     data object Hpop : Route()
+    data object MyObjects : Route()
 }
 
 /** App-wide navigation: bottom tabs + a stack of detail screens on top. */
@@ -102,6 +103,16 @@ class Nav {
     var globeSolo by mutableStateOf(false)
     var soloId by mutableStateOf<Int?>(null)
     fun showOnGlobe(id: Int, solo: Boolean = false) { stack.clear(); globeSolo = solo; globeFocus = id; tab = Tab.ORBIT }
+    /** Chip text while several objects are shown alone on the globe (e.g. all of "My objects"). */
+    var soloLabel by mutableStateOf<String?>(null)
+    /** Satellites preselected when the ground-station schedule opens (several at once). */
+    var stationSats by mutableStateOf<List<Int>?>(null)
+    fun showManyOnGlobe(ids: List<Int>, label: String) {
+        if (ids.isEmpty()) return
+        com.dhruvaxtechnologies.xcosmo.ui.globe.GlobeHost.jsSticky("solo", "XCG.setFilter({onlyIds:[${ids.joinToString(",")}]})")
+        soloId = ids.first(); soloLabel = label
+        stack.clear(); globeSolo = false; tab = Tab.ORBIT
+    }
 }
 
 class MainActivity : ComponentActivity() {
@@ -227,6 +238,7 @@ fun AppRoot(nav: Nav) {
                         Route.Unlock -> UnlockScreen(nav)
                         Route.Sources -> SourcesScreen(nav)
                         Route.Hpop -> HpopScreen(nav)
+                        Route.MyObjects -> com.dhruvaxtechnologies.xcosmo.ui.screens.MyObjectsScreen(nav)
                     }
                 }
             }

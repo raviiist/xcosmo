@@ -1,5 +1,7 @@
 package com.dhruvaxtechnologies.xcosmo.data
 
+import com.dhruvaxtechnologies.xcosmo.Diagnostics
+
 import android.content.Context
 import android.util.Log
 import com.dhruvaxtechnologies.xcosmo.orbit.Astro
@@ -125,6 +127,7 @@ class CatalogRepo(private val ctx: Context, private val prefs: Prefs) {
                 val f = File(dir, "$g.csv")
                 if (f.exists()) parseInto(map, f.readText(), g)
             }
+            addCustom(map)
             publish(map, prefs.getLong("cat_updated"))
         }
     }
@@ -146,38 +149,51 @@ class CatalogRepo(private val ctx: Context, private val prefs: Prefs) {
      */
     suspend fun refresh(force: Boolean = false): Boolean = withContext(Dispatchers.IO) {
         if (!Net.isOnline(ctx)) { status.value = status.value.copy(error = "offline"); return@withContext false }
-        val blockedUntil = prefs.getLong("celestrak_block_until")
-        if (System.currentTimeMillis() < blockedUntil) {
-            status.value = status.value.copy(error = "CelesTrak asked us to slow down — retrying after ${java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(blockedUntil)}")
-            return@withContext false
-        }
+        // CelesTrak asked us to wait (an error earlier)? Then take the groups from XCosmo's own mirror
+        // (refreshed from CelesTrak every 3 h on GitHub Pages) instead of showing nothing.
+        var useMirror = System.currentTimeMillis() < prefs.getLong("celestrak_block_until")
         status.value = status.value.copy(loading = true, error = null)
         var anyNew = false
         var failure: String? = null
+        var mirrorUsed = 0
         val wanted = GROUPS.keys.filter { g -> prefs.includeDebris.value || !g.endsWith("-debris") }
         for (g in wanted) {
             val f = File(dir, "$g.csv")
             val age = System.currentTimeMillis() - prefs.getLong("cat_t_$g")
             if (!force && f.exists() && age < REFRESH_MS) continue
             status.value = status.value.copy(message = GROUPS[g] ?: g)
-            try {
-                val r = Net.get("$CELESTRAK?GROUP=$g&FORMAT=csv", timeoutMs = 60000)
-                if (r.code != 200 || !r.body.startsWith("OBJECT_NAME")) {
-                    // "No GP data found" is a 200 with text; anything else: stop and back off.
-                    if (r.code == 200) { prefs.putLong("cat_t_$g", System.currentTimeMillis()); continue }
-                    failure = "CelesTrak answered HTTP ${r.code}"
-                    prefs.putLong("celestrak_block_until", System.currentTimeMillis() + BLOCK_MS)
-                    break
+            var body: String? = null
+            if (!useMirror) {
+                try {
+                    val r = Net.get("$CELESTRAK?GROUP=$g&FORMAT=csv", timeoutMs = 60000)
+                    if (r.code == 200 && r.body.startsWith("OBJECT_NAME")) body = r.body
+                    else if (r.code == 200) { prefs.putLong("cat_t_$g", System.currentTimeMillis()); continue } // "No GP data found"
+                    else {
+                        // any error: respect CelesTrak's policy (no retry for 2 h) and switch to the mirror
+                        Diagnostics.log("celestrak $g: HTTP ${r.code}")
+                        prefs.putLong("celestrak_block_until", System.currentTimeMillis() + BLOCK_MS)
+                        useMirror = true
+                    }
+                } catch (e: Exception) {
+                    Log.w(TAG, "group $g failed", e)
+                    Diagnostics.log("celestrak $g: $e")
+                    useMirror = true
                 }
-                f.writeText(r.body)
-                prefs.putLong("cat_t_$g", System.currentTimeMillis())
-                anyNew = true
-            } catch (e: Exception) {
-                failure = e.message ?: e.javaClass.simpleName
-                Log.w(TAG, "group $g failed", e)
-                break
             }
+            if (body == null && useMirror) {
+                body = mirror("gp/$g.csv")?.takeIf { it.startsWith("OBJECT_NAME") }
+                if (body != null) mirrorUsed++
+            }
+            if (body == null) {
+                // keep whatever is on disk; tell the user only if there is nothing at all
+                if (!f.exists()) failure = "CelesTrak and the XCosmo mirror are not reachable right now"
+                continue
+            }
+            f.writeText(body)
+            prefs.putLong("cat_t_$g", System.currentTimeMillis())
+            anyNew = true
         }
+        if (mirrorUsed > 0) Diagnostics.log("catalog: $mirrorUsed groups from mirror")
         // Optional: full catalogue from the user's own Space-Track account (max every 8 h).
         if (failure == null && prefs.spaceTrackUser.value.isNotBlank() && prefs.spaceTrackPass.value.isNotBlank()) {
             val age = System.currentTimeMillis() - prefs.getLong("cat_t_spacetrack")
@@ -253,7 +269,14 @@ class CatalogRepo(private val ctx: Context, private val prefs: Prefs) {
             "PAYLOAD" -> if (Astro.kindFromName(name) == ObjectKind.STATION) ObjectKind.STATION else ObjectKind.PAYLOAD
             else -> if (group.endsWith("-debris")) ObjectKind.DEBRIS else Astro.kindFromName(name)
         }
+        val groups = HashSet<String>(); groups += group; groups += tagsFor(name)
+        return entryFor(el, epochIso, kind, groups)
+    }
+
+    /** Builds a catalogue entry (period, perigee/apogee, class) from elements — also used for the user's own objects. */
+    fun entryFor(el: OrbitalElements, epochIso: String, kind: ObjectKind, groups: MutableSet<String>): CatalogEntry {
         // periods & altitudes from Kepler (no need to initialise SGP4 for 30 000 objects)
+        val n = el.meanMotionRevPerDay
         val periodMin = 1440.0 / n
         val mu = 398600.4418
         val a = (mu * (periodMin * 60 / (2 * PI)).pow(2)).pow(1.0 / 3.0)
@@ -267,8 +290,24 @@ class CatalogRepo(private val ctx: Context, private val prefs: Prefs) {
             periodMin >= 1580.0 -> OrbitClass.HEO
             else -> OrbitClass.MEO
         }
-        val groups = HashSet<String>(); groups += group; groups += tagsFor(name)
         return CatalogEntry(el, epochIso, kind, cls, groups, periodMin, per, apo)
+    }
+
+    private fun addCustom(map: HashMap<Int, CatalogEntry>) {
+        map.keys.removeAll { it >= CustomObjects.ID_BASE }
+        for (c in CustomObjects.objects.value) {
+            val iso = com.dhruvaxtechnologies.xcosmo.ui.export.Exporter.utc(Astro.millisFromJd(c.el.epochJd)).replace(' ', 'T')
+            map[c.id] = runCatching { entryFor(c.el, iso, ObjectKind.PAYLOAD, hashSetOf("custom")) }.getOrNull() ?: continue
+        }
+    }
+
+    /** Re-merges the user's objects after they changed (no re-download, no re-parse). */
+    suspend fun reloadCustom() = withContext(Dispatchers.Default) {
+        mutex.withLock {
+            val map = HashMap(byId)
+            addCustom(map)
+            publish(map, prefs.getLong("cat_updated"))
+        }
     }
 
     // ---------- globe export ----------
@@ -356,21 +395,51 @@ class CatalogRepo(private val ctx: Context, private val prefs: Prefs) {
     }
 
     // ---------- SATCAT on demand ----------
-    suspend fun satcat(id: Int): SatcatInfo? {
-        satcatCache[id]?.let { return it }
+    suspend fun satcat(id: Int): SatcatInfo? = withContext(Dispatchers.IO) {
+        satcatCache[id]?.let { return@withContext it }
         val key = "satcat_$id"
-        prefs.getString(key)?.let { s -> parseSatcat(s)?.let { satcatCache[id] = it; return it } }
-        if (System.currentTimeMillis() < prefs.getLong("celestrak_block_until")) return null
-        return runCatching {
-            val r = Net.get("https://celestrak.org/satcat/records.php?CATNR=$id&FORMAT=JSON")
-            if (r.code != 200) {
-                if (r.code != 404) prefs.putLong("celestrak_block_until", System.currentTimeMillis() + BLOCK_MS)
-                return null
+        prefs.getString(key)?.let { s -> parseSatcat(s)?.let { satcatCache[id] = it; return@withContext it } }
+        if (System.currentTimeMillis() >= prefs.getLong("celestrak_block_until")) {
+            val direct = runCatching {
+                val r = Net.get("https://celestrak.org/satcat/records.php?CATNR=$id&FORMAT=JSON", timeoutMs = 20000)
+                if (r.code == 200) parseSatcat(r.body)?.also { prefs.putString(key, r.body) }
+                else { if (r.code != 404) prefs.putLong("celestrak_block_until", System.currentTimeMillis() + BLOCK_MS); null }
+            }.getOrNull()
+            if (direct != null) { satcatCache[id] = direct; return@withContext direct }
+        }
+        // fallback: slim SATCAT table from the XCosmo mirror (one download, kept 3 days)
+        mirrorSatcat()[id]?.also { satcatCache[id] = it }
+    }
+
+    @Volatile private var satcatTable: Map<Int, SatcatInfo>? = null
+    private val satcatLock = Mutex()
+
+    private suspend fun mirrorSatcat(): Map<Int, SatcatInfo> = satcatLock.withLock {
+        satcatTable?.let { return it }
+        val f = File(dir, "satcat-min.csv")
+        if (!f.exists() || System.currentTimeMillis() - f.lastModified() > 3 * 86400000L) {
+            mirror("satcat-min.csv")?.takeIf { it.startsWith("NORAD_CAT_ID") }?.let { f.writeText(it) }
+        }
+        if (!f.exists()) return emptyMap()
+        val m = HashMap<Int, SatcatInfo>()
+        runCatching {
+            for (r in Csv.records(f.readText())) {
+                val id = r["NORAD_CAT_ID"]?.toIntOrNull() ?: continue
+                m[id] = SatcatInfo(r["OBJECT_TYPE"] ?: "", r["OWNER"] ?: "", r["LAUNCH_DATE"] ?: "", r["LAUNCH_SITE"] ?: "",
+                    r["DECAY_DATE"] ?: "", r["OPS_STATUS_CODE"] ?: "", r["RCS"] ?: "", r["ORBIT_TYPE"] ?: "")
             }
-            val info = parseSatcat(r.body) ?: return null
-            prefs.putString(key, r.body)
-            satcatCache[id] = info
-            info
+        }
+        satcatTable = m
+        return m
+    }
+
+    /** A file from XCosmo's GitHub Pages mirror (null if unavailable). */
+    private suspend fun mirror(path: String): String? {
+        val base = com.dhruvaxtechnologies.xcosmo.BuildConfig.FEED_BASE_URL
+        if (base.isBlank()) return null
+        return runCatching {
+            val r = Net.get(base + path, timeoutMs = 60000, maxBytes = 40 * 1024 * 1024)
+            if (r.code == 200) r.body else { Diagnostics.log("mirror $path: HTTP ${r.code}"); null }
         }.getOrNull()
     }
 

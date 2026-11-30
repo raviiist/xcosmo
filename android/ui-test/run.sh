@@ -97,6 +97,18 @@ scroll_down; shot 93-hpop-result-2
 scroll_down; shot 94-hpop-passes
 tap "SHOW ORBIT ON 3-D GLOBE"; sleep 20; shot 95-hpop-globe 2
 tap "Hide catalogue"; sleep 8; shot 96-hpop-globe-only 2
+log "7c. My objects: import template (2 state vectors → HPOP + SGP4 fit), multi-location schedule, screening"
+tap "FIND"; sleep 2; tap "My objects"; shot 100-myobj 3
+tap "Template"; sleep 1; tap "PROCESS & ADD"; sleep 45; shot 101-myobj-added 2
+scroll_down; scroll_down; shot 102-myobj-list
+tap "Pass schedule (all)"; sleep 25; shot 105-schedule-multi 2
+scroll_down; scroll_down; scroll_down; shot 106-schedule-2
+for i in 1 2 3 4 5 6; do scroll_down; done; shot 107-schedule-3
+adb shell input keyevent KEYCODE_BACK; sleep 2
+for i in 1 2 3 4; do scroll_down; done
+tap "SCREEN AGAINST"; sleep 120; shot 103-screening 2
+scroll_down; shot 104-screening-2
+adb shell input keyevent KEYCODE_BACK; sleep 1
 log "8. hindi"
 tap "Settings"; tap "हिन्दी"; adb shell input keyevent KEYCODE_BACK; sleep 2; shot 70-hindi-orbit
 adb logcat -d > "$OUT/logcat.txt"

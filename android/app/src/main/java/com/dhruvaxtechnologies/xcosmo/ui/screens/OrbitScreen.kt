@@ -133,7 +133,7 @@ fun OrbitScreen(nav: Nav) {
     LaunchedEffect(nav.globeFocus, loaded) {
         val f = nav.globeFocus
         if (f != null && loaded > 0) {
-            if (nav.globeSolo) { nav.soloId = f; GlobeHost.jsSticky("solo", "XCG.setFilter({onlyIds:[$f]})") }
+            if (nav.globeSolo) { nav.soloId = f; nav.soloLabel = null; GlobeHost.jsSticky("solo", "XCG.setFilter({onlyIds:[$f]})") }
             else if (nav.soloId != null) { nav.soloId = null; GlobeHost.jsSticky("solo", "XCG.setFilter({onlyIds:null})") }
             GlobeHost.js("XCG.select($f,true)"); GlobeHost.selected.value = f; nav.globeFocus = null
         }
@@ -196,9 +196,9 @@ fun OrbitScreen(nav: Nav) {
             }
             nav.soloId?.let { sid ->
                 Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    HudChip(t("only_this", Graph.catalog.get(sid)?.name ?: "#$sid"), true, {}, X.Yellow)
+                    HudChip(nav.soloLabel ?: t("only_this", Graph.catalog.get(sid)?.name ?: "#$sid"), true, {}, X.Yellow)
                     HudChip(t("show_all"), false, {
-                        nav.soloId = null; GlobeHost.jsSticky("solo", "XCG.setFilter({onlyIds:null})")
+                        nav.soloId = null; nav.soloLabel = null; GlobeHost.jsSticky("solo", "XCG.setFilter({onlyIds:null})")
                     }, X.Cyan)
                 }
             }

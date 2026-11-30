@@ -1,11 +1,12 @@
 name: feed
 
-# Nightly: writes the app's small feed (Gemini explainers in 10 languages, launch-schedule mirror,
+# Nightly (full) and every 3 h (mirror only): writes the app's small feed (Gemini explainers in 10 languages, launch-schedule mirror,
 # remote config incl. the working SOCRATES URL) and publishes it with the privacy policy to GitHub Pages.
 # Needs: Settings → Pages → Source: GitHub Actions. Optional secret GEMINI_API_KEY.
 on:
   schedule:
-    - cron: "41 20 * * *"      # 02:11 IST
+    - cron: "41 20 * * *"      # 02:11 IST — full run (Gemini explainers)
+    - cron: "23 */3 * * *"     # every 3 h — CelesTrak mirror, launches, config (no Gemini)
   workflow_dispatch:
   push:
     paths: ["server/**", "site/**", ".github/workflows/feed.yml"]
@@ -32,6 +33,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          FULL: ${{ (github.event_name != 'schedule' || github.event.schedule == '41 20 * * *') && '1' || '0' }}
         run: python3 server/explainers.py 2>&1 | tee feed.log
       - name: Certificate chain of JPL (diagnostic)
         run: echo | openssl s_client -connect ssd-api.jpl.nasa.gov:443 -servername ssd-api.jpl.nasa.gov -showcerts 2>&1 | grep -E "s:|i:|Verify" | tee -a feed.log

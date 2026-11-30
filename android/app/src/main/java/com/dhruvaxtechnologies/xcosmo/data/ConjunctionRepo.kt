@@ -65,7 +65,7 @@ class ConjunctionRepo(private val ctx: Context, private val prefs: Prefs, privat
         val fresh = ArrayList<Conjunction>()
         var err: String? = null
         val templ = feed.config.value.socratesUrl ?: prefs.getString("soc_url")
-        for (id in pins.take(40)) {
+        for (id in pins.filter { it < CustomObjects.ID_BASE }.take(40)) {
             val list = try { fetchFor(id, templ) } catch (e: Exception) { err = e.message; null } ?: continue
             File(dir, "soc_$id.csv").writeText(list.second)
             fresh += list.first

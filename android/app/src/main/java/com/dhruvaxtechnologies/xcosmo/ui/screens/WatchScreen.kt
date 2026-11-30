@@ -72,6 +72,12 @@ fun WatchScreen(nav: Nav) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)) {
             if (!full) { item { LockedCard(t("lock_watch"), { nav.push(Route.Unlock) }) }; return@LazyColumn }
             item {
+                com.dhruvaxtechnologies.xcosmo.ui.components.HudPanel(Modifier.fillMaxWidth().padding(bottom = 6.dp), accent = X.Rose, onClick = { nav.push(Route.MyObjects) }) {
+                    Text(t("screening_title"), style = MaterialTheme.typography.titleSmall, color = X.Text)
+                    Text(t("my_objects_card"), style = MaterialTheme.typography.bodySmall, color = X.TextDim)
+                }
+            }
+            item {
                 HudPanel(Modifier.fillMaxWidth(), accent = X.Rose) {
                     Text(t("watch_explain"), style = MaterialTheme.typography.bodyMedium, color = X.TextDim)
                     Spacer(Modifier.height(8.dp))

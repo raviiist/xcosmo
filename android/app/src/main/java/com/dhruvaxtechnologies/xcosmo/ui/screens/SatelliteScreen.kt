@@ -74,11 +74,19 @@ fun SatelliteScreen(nav: Nav, id: Int) {
     var satcat by remember(id) { mutableStateOf<SatcatInfo?>(null) }
     var passes by remember(id, place) { mutableStateOf<List<Pass>?>(null) }
     LaunchedEffect(Unit) { while (true) { delay(1000); now = System.currentTimeMillis() } }
-    LaunchedEffect(id) { satcat = Graph.catalog.satcat(id) }
+    var satcatDone by remember(id) { mutableStateOf(false) }
+    var satcatTry by remember(id) { mutableStateOf(0) }
+    LaunchedEffect(id, satcatTry) {
+        satcatDone = false
+        satcat = if (id >= com.dhruvaxtechnologies.xcosmo.data.CustomObjects.ID_BASE) null
+                 else kotlinx.coroutines.withTimeoutOrNull(45_000) { Graph.catalog.satcat(id) }
+        satcatDone = true
+    }
     var payload by remember(id, lang) { mutableStateOf<com.dhruvaxtechnologies.xcosmo.data.PayloadInfo?>(null) }
     var payloadDone by remember(id, lang) { mutableStateOf(false) }
     LaunchedEffect(id, lang) {
         val en = Graph.catalog.get(id) ?: return@LaunchedEffect
+        if (id >= com.dhruvaxtechnologies.xcosmo.data.CustomObjects.ID_BASE) { payloadDone = true; return@LaunchedEffect }
         payload = Graph.payload.get(id, en.name, en.el.objectId, lang, en.kind == com.dhruvaxtechnologies.xcosmo.orbit.ObjectKind.DEBRIS ||
             en.kind == com.dhruvaxtechnologies.xcosmo.orbit.ObjectKind.ROCKET_BODY)
         payloadDone = true
@@ -239,7 +247,20 @@ fun SatelliteScreen(nav: Nav, id: Int) {
             SectionHeader(t("catalog_facts"))
             HudPanel(Modifier.fillMaxWidth()) {
                 val s = satcat
-                if (s == null) Text(t("satcat_loading"), color = X.TextDim, style = MaterialTheme.typography.bodyMedium)
+                if (s == null && !satcatDone) Text(t("satcat_loading"), color = X.TextDim, style = MaterialTheme.typography.bodyMedium)
+                else if (s == null && id >= com.dhruvaxtechnologies.xcosmo.data.CustomObjects.ID_BASE) {
+                    val co = com.dhruvaxtechnologies.xcosmo.data.CustomObjects.get(id)
+                    Text(t("custom_no_satcat"), color = X.TextDim, style = MaterialTheme.typography.bodyMedium)
+                    if (co != null) {
+                        KeyValue(t("source"), if (co.source == "state") t("from_state_vector") else "TLE")
+                        co.fitRmsKm?.let { KeyValue(t("fit_quality"), String.format(java.util.Locale.US, "RMS %.3f km · max %.3f km · %.0f h", it, co.fitMaxKm ?: 0.0, co.fitSpanH ?: 0.0)) }
+                        Text(co.inputText, style = MaterialTheme.typography.labelSmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace), color = X.TextFaint)
+                    }
+                }
+                else if (s == null) Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Text(t("satcat_unavailable"), color = X.TextDim, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    com.dhruvaxtechnologies.xcosmo.ui.components.HudChip(t("retry"), false, { satcatTry++ }, X.Cyan)
+                }
                 else {
                     KeyValue(t("owner"), s.owner)
                     KeyValue(t("object_type"), s.objectType)
