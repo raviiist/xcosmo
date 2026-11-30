@@ -34,7 +34,6 @@ adb shell pm grant $PKG android.permission.ACCESS_FINE_LOCATION 2>/dev/null
 adb shell pm grant $PKG android.permission.ACCESS_COARSE_LOCATION 2>/dev/null
 
 log "1. first run"
-adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher >/dev/null 2>&1 || true
 adb shell settings put global hide_error_dialogs 1 >/dev/null 2>&1 || true
 adb shell am start -W -n $PKG/.ui.MainActivity --ez xc_test_noglobe true >/dev/null; sleep 8; dump; dismiss_anr; shot 01-language 2
 tap "English"; shot 02-welcome
