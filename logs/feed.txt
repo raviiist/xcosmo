@@ -1,22 +1,18 @@
-run: https://github.com/raviiist/xcosmo/actions/runs/46306153093
-time: Sun Nov 29 20:25:29 UTC 2026
+run: https://github.com/raviiist/xcosmo/actions/runs/46339418257
+time: Mon Nov 30 02:16:31 UTC 2026
 status: success
 {
- "generated": "2026-11-29T20:22:41.394930+00:00",
- "errors": [
-  "Gemini batch failed: gemini-3.6-flash: HTTP 503 b'{\\n  \"error\": {\\n    \"code\": 503,\\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\\n    \"status\": \"UNAVAILABLE\"\\n  }\\n}\\n'"
- ],
+ "generated": "2026-11-30T02:12:25.134138+00:00",
+ "errors": [],
  "notes": [
   "jpl-cad: HTTP 200 '{\"signature\":{\"version\":\"1.5\",\"source\":\"NASA/JPL SBDB Close Approach Data API\"},\"count\":45,\"fields\":[\"des\",\"orbit_id\",\"jd\",\"cd\",\"dist\",\"dist_min\",\"dist_max\",\"v_'",
-  "jpl-sentry: HTTP 200 '{\"data\":[{\"id\":\"bK11T00O\",\"last_obs_jd\":\"2456304.5\",\"diameter\":\"0.018\",\"fullname\":\"(2011 TO)\",\"ps_max\":\"-6.15\",\"last_obs\":\"2013-01-12\",\"ps_cum\":\"-6.15\",\"range\":'",
-  "jpl-fireball: HTTP 200 '{\"signature\":{\"version\":\"1.2\",\"source\":\"NASA/JPL Fireball Data API\"},\"count\":\"25\",\"fields\":[\"date\",\"energy\",\"impact-e\",\"lat\",\"lat-dir\",\"lon\",\"lon-dir\",\"alt\",\"ve'",
+  "jpl-sentry: HTTP 200 '{\"count\":\"2260\",\"data\":[{\"ts_max\":\"0\",\"fullname\":\"(2011 TO)\",\"ps_cum\":\"-6.15\",\"n_imp\":1,\"id\":\"bK11T00O\",\"ip\":\"2.952e-06\",\"v_inf\":\"8.55\",\"ps_max\":\"-6.15\",\"last_o'",
+  "jpl-fireball: HTTP 200 '{\"signature\":{\"source\":\"NASA/JPL Fireball Data API\",\"version\":\"1.2\"},\"count\":\"25\",\"fields\":[\"date\",\"energy\",\"impact-e\",\"lat\",\"lat-dir\",\"lon\",\"lon-dir\",\"alt\",\"ve'",
   "jpl-comets: HTTP 200 '{\"signature\":{\"version\":\"1.0\",\"source\":\"NASA/JPL SBDB (Small-Body DataBase) Query API\"},\"fields\":[\"full_name\",\"q\",\"e\",\"tp\",\"M1\"],\"data\":[[\"    1P/Halley\",\"0.575'",
   "SOCRATES ok: https://celestrak.org/SOCRATES/table-socrates.php?CATNR={id}&ORDER=MAXPROB&MAX=50",
   "Gemini models to try: gemini-3.8-flash, gemini-3.7-flash, gemini-3.6-flash",
-  "Gemini gemini-3.8-flash: HTTP 503 b'{\\n  \"error\": {\\n    \"code\": 503,\\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\\n    \"status\": \"UNAVAILABLE\"\\n  }\\n}\\n'",
   "Gemini gemini-3.7-flash: HTTP 503 b'{\\n  \"error\": {\\n    \"code\": 503,\\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\\n    \"status\": \"UNAVAILABLE\"\\n  }\\n}\\n'",
-  "Gemini gemini-3.6-flash: HTTP 503 b'{\\n  \"error\": {\\n    \"code\": 503,\\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\\n    \"status\": \"UNAVAILABLE\"\\n  }\\n}\\n'",
-  "explainers: 15 items (1 new)"
+  "explainers: 16 items (1 new)"
  ]
 }
  0 s:C=US, ST=California, O=Jet Propulsion Laboratory, CN=ssd-api.jpl.nasa.gov
