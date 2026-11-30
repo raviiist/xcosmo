@@ -99,7 +99,7 @@ tap "Hide catalogue"; sleep 8; shot 96-hpop-globe-only 2
 log "7c. My objects: import template (2 state vectors → HPOP + SGP4 fit), multi-location schedule, screening"
 # the animated globe blocks uiautomator dumps → leave it by tapping the Find tab by position
 adb shell input tap 540 2250; sleep 3
-tap "FIND"; sleep 2; tap "My objects"; shot 100-myobj 3
+tap "FIND"; sleep 2; tap "Your own satellites from"; shot 100-myobj 3
 tap "Template"; sleep 1; tap "PROCESS & ADD"; sleep 45; shot 101-myobj-added 2
 scroll_down; scroll_down; shot 102-myobj-list
 tap "Pass schedule (all)"; sleep 25; shot 105-schedule-multi 2

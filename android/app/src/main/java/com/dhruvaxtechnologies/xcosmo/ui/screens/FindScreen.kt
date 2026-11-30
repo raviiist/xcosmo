@@ -130,7 +130,11 @@ fun FindScreen(nav: Nav) {
                     SourceChip(Sources.celestrakGp)
                 }
             } else {
-                if (results.isEmpty()) item { EmptyState(t("no_match"), t("no_match_text")) }
+                if (results.isEmpty()) item {
+                    if (tag == "custom") EmptyState(t("my_objects_empty"), t("my_objects_card")) {
+                        com.dhruvaxtechnologies.xcosmo.ui.components.HudButton(t("open_my_objects"), { nav.push(Route.MyObjects) })
+                    } else EmptyState(t("no_match"), t("no_match_text"))
+                }
                 items(results, key = { it.id }) { ObjectRow(it, it.id in pins, nav) }
             }
             item { Spacer(Modifier.height(24.dp)) }
