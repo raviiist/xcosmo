@@ -1,4 +1,4 @@
-11-30 08:20:19.716  8331  8331 I XCGlobe : LOG globe boot: webgl2=true size=412x816 dpr=2.625 @4284
-11-30 08:20:34.858  8331  8331 I XCGlobe : LOG globe frame 90: pixels 42/38/38/255 6/62/78/255 93/255/255/255 calls=9 tris=19648 pts=22748 glErr=0 vis=visible cam=3.20,-2.20,1.40 @4284
-11-30 08:20:35.783  8331  8331 I XCGlobe : LOG globe status: sats=19748 canvas=618x1224 @4284
-11-30 08:22:58.308  8331  8331 I XCGlobe : LOG globe frame 600: pixels 8/7/24/255 14/235/242/255 4/54/67/255 calls=19 tris=24920 pts=22748 glErr=0 vis=visible cam=-2.12,3.73,0.23 @4284
+11-30 08:21:31.652  7832  7832 I XCGlobe : LOG globe boot: webgl2=true size=412x816 dpr=2.625 @4284
+11-30 08:21:47.725  7832  7832 I XCGlobe : LOG globe status: sats=19748 canvas=618x1224 @4284
+11-30 08:21:49.048  7832  7832 I XCGlobe : LOG globe frame 90: pixels 42/25/24/255 36/199/219/255 44/48/64/255 calls=9 tris=19648 pts=22748 glErr=0 vis=visible cam=3.20,-2.20,1.40 @4284
+11-30 08:24:24.158  7832  7832 I XCGlobe : LOG globe frame 600: pixels 5/5/17/255 1/12/19/255 1/2/10/255 calls=19 tris=24920 pts=22748 glErr=0 vis=visible cam=-2.29,3.63,0.30 @4284
