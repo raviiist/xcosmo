@@ -41,7 +41,7 @@
 == tap 'SAVE TO PHONE' at 540 1276
 == shot 39-export-saved
 total 124
--rwxrwx--- 1 u0_a182 media_rw 121123 2026-11-30 08:19 XCosmo-ISS_ZARYA-20261130-0819.xlsx
+-rwxrwx--- 1 u0_a170 media_rw 121177 2026-11-30 08:46 XCosmo-ISS_ZARYA-20261130-0846.xlsx
 == NOT FOUND: 'PASS SCHEDULE OVER GROUND STATIONS'
 == shot 36-stations
 == shot 37-stations-2
@@ -82,23 +82,23 @@ total 124
 == shot 92-hpop-result
 == shot 93-hpop-result-2
 == shot 94-hpop-passes
-== tap 'SHOW ORBIT ON 3-D GLOBE' at 283 1586
+== tap 'SHOW ORBIT ON 3-D GLOBE' at 283 1789
 == shot 95-hpop-globe
 == NOT FOUND: 'Hide catalogue'
 == shot 96-hpop-globe-only
 == 7c. My objects: import template (2 state vectors → HPOP + SGP4 fit), multi-location schedule, screening
 == tap 'FIND' at 540 2293
-== tap 'My objects' at 188 514
+== tap 'Your own satellites from' at 506 705
 == shot 100-myobj
-== NOT FOUND: 'Template'
-== NOT FOUND: 'PROCESS & ADD'
+== tap 'Template' at 640 1088
+== tap 'PROCESS & ADD' at 540 1456
 == shot 101-myobj-added
 == shot 102-myobj-list
-== NOT FOUND: 'Pass schedule (all)'
+== tap 'Pass schedule (all)' at 651 1326
 == shot 105-schedule-multi
 == shot 106-schedule-2
 == shot 107-schedule-3
-== NOT FOUND: 'SCREEN AGAINST'
+== tap 'SCREEN AGAINST' at 540 2203
 == shot 103-screening
 == shot 104-screening-2
 == 8. hindi
