@@ -52,6 +52,8 @@ import com.dhruvaxtechnologies.xcosmo.i18n.t
 import com.dhruvaxtechnologies.xcosmo.ui.Fmt
 import com.dhruvaxtechnologies.xcosmo.ui.Nav
 import com.dhruvaxtechnologies.xcosmo.ui.Route
+import com.dhruvaxtechnologies.xcosmo.ui.components.GateOpening
+import com.dhruvaxtechnologies.xcosmo.ui.components.GatewayBackground
 import com.dhruvaxtechnologies.xcosmo.ui.components.GlyphRing
 import com.dhruvaxtechnologies.xcosmo.ui.components.HudButton
 import com.dhruvaxtechnologies.xcosmo.ui.components.HudChip
@@ -93,9 +95,10 @@ fun OnboardingScreen(onDone: () -> Unit) {
     var step by remember { mutableIntStateOf(0) }
     var agreed by remember { mutableStateOf(Graph.prefs.disclaimerOk.value) }
     var picking by remember { mutableStateOf(false) }
+    var entering by remember { mutableStateOf(false) }
     val place by Graph.prefs.place.collectAsStateWithLifecycle()
     Box(Modifier.fillMaxSize()) {
-        StarField()
+        if (step == 2) GatewayBackground() else StarField()
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.height(12.dp))
@@ -135,11 +138,12 @@ fun OnboardingScreen(onDone: () -> Unit) {
                     Spacer(Modifier.height(12.dp))
                     Text(t("trial_info"), style = MaterialTheme.typography.bodySmall, color = X.TextFaint, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(16.dp))
-                    HudButton(t("enter_xcosmo"), onDone, Modifier.fillMaxWidth())
+                    HudButton(t("enter_xcosmo"), { entering = true }, Modifier.fillMaxWidth())
                     Text(t("skip_location"), style = MaterialTheme.typography.labelSmall, color = X.TextFaint, modifier = Modifier.padding(top = 8.dp))
                 }
             }
         }
+        if (entering) GateOpening(onDone = onDone)
     }
     if (picking) LocationPickerDialog(onDismiss = { picking = false }, includeStations = true) { Graph.prefs.setPlace(it); picking = false }
 }

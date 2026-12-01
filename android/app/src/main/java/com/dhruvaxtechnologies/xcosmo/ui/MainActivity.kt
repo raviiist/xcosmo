@@ -134,6 +134,7 @@ class MainActivity : ComponentActivity() {
         compose.setContent {
             val lang by Graph.prefs.language.collectAsStateWithLifecycle()
             val onboarded by Graph.prefs.onboarded.collectAsStateWithLifecycle()
+            var gateIntro by remember { mutableStateOf(false) }
             CompositionLocalProvider(
                 LocalLang provides lang.ifBlank { "en" },
                 LocalLayoutDirection provides if (lang == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr,
@@ -143,11 +144,15 @@ class MainActivity : ComponentActivity() {
                         when {
                             lang.isBlank() -> LanguageScreen(onDone = { Graph.prefs.setLanguage(it) })
                             !onboarded -> OnboardingScreen(onDone = {
+                                gateIntro = true
                                 Graph.prefs.setOnboarded(true)
                                 if (Build.VERSION.SDK_INT >= 33) notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
                                 Workers.replanSoon(this@MainActivity)
                             })
-                            else -> AppRoot(nav)
+                            else -> {
+                                AppRoot(nav)
+                                if (gateIntro) com.dhruvaxtechnologies.xcosmo.ui.components.GateVeil(onFinished = { gateIntro = false })
+                            }
                         }
                     }
                 }
