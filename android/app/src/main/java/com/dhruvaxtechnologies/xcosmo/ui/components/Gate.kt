@@ -22,6 +22,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
@@ -33,12 +34,18 @@ import kotlin.math.min
 import kotlin.math.sin
 import kotlin.random.Random
 
-private val BronzeHi = Color(0xFF8A4A2A)
-private val BronzeMid = Color(0xFF6B2A1C)
-private val BronzeLo = Color(0xFF2A0F08)
-private val Engrave = Color(0xFF1A0804)
-private val EngraveLight = Color(0x66FFB070)
-private val SparkCyan = Color(0xFF7FE9FF)
+// Palette: oxblood armour, gold embossing, steel rings, orange-gold lightning
+private val OxBlood = Color(0xFF6A1F24)
+private val OxDark = Color(0xFF2A0A0E)
+private val OxHi = Color(0xFF8C3A36)
+private val GoldDeep = Color(0xFF8A5C22)
+private val GoldLip = Color(0xFFE0B66A)
+private val Steel = Color(0xFF7D8A96)
+private val SteelDark = Color(0xFF2E3740)
+private val SteelHi = Color(0xFFD5DEE6)
+private val Gem = Color(0xFFFFC857)
+private val Lightning = Color(0xFFFFB347)
+private val LightningCore = Color(0xFFFFF0C8)
 
 private const val DEG = (PI / 180.0).toFloat()
 
@@ -96,7 +103,50 @@ fun GatewayBackground(modifier: Modifier = Modifier) {
     }
 }
 
-/** Jagged electric arc from [a] to [b]: a cyan glow with a white core. */
+/** Embossed gold line: a dark shadow, a bronze body and a bright lip. */
+private fun DrawScope.emboss(a: Offset, b: Offset, width: Float) {
+    drawLine(OxDark, Offset(a.x + 1.5f, a.y + 1.5f), Offset(b.x + 1.5f, b.y + 1.5f), width)
+    drawLine(GoldDeep, a, b, width)
+    drawLine(GoldLip.copy(alpha = 0.7f), Offset(a.x - 0.8f, a.y - 0.8f), Offset(b.x - 0.8f, b.y - 0.8f), width * 0.35f)
+}
+
+/** Embossed gold ring, same shading as [emboss]. */
+private fun DrawScope.embossCircle(c: Offset, r: Float, width: Float) {
+    drawCircle(OxDark, radius = r, center = Offset(c.x + 1.5f, c.y + 1.5f), style = Stroke(width))
+    drawCircle(GoldDeep, radius = r, center = c, style = Stroke(width))
+    drawCircle(GoldLip.copy(alpha = 0.7f), radius = r, center = Offset(c.x - 0.8f, c.y - 0.8f), style = Stroke(width * 0.35f))
+}
+
+private fun DrawScope.ankh(cx: Float, cy: Float, s: Float) {
+    embossCircle(Offset(cx, cy - s * 0.45f), s * 0.22f, s * 0.13f)
+    emboss(Offset(cx, cy - s * 0.22f), Offset(cx, cy + s * 0.6f), s * 0.13f)
+    emboss(Offset(cx - s * 0.32f, cy + s * 0.12f), Offset(cx + s * 0.32f, cy + s * 0.12f), s * 0.13f)
+}
+
+/** Winged sun disc used on the top and bottom rails. */
+private fun DrawScope.wingDisc(cx: Float, cy: Float, s: Float) {
+    drawOval(GoldDeep, topLeft = Offset(cx - s * 2.0f, cy - s * 0.55f), size = Size(s * 1.6f, s * 1.1f), style = Stroke(s * 0.12f))
+    drawOval(GoldDeep, topLeft = Offset(cx + s * 0.4f, cy - s * 0.55f), size = Size(s * 1.6f, s * 1.1f), style = Stroke(s * 0.12f))
+    embossCircle(Offset(cx, cy), s * 0.4f, s * 0.14f)
+    drawCircle(Gem.copy(alpha = 0.6f), radius = s * 0.22f, center = Offset(cx, cy))
+}
+
+/** Small hieroglyph-like mark, drawn embossed inside a column. */
+private fun DrawScope.glyph(cx: Float, cy: Float, g: Float, kind: Int) {
+    when (kind) {
+        0 -> { emboss(Offset(cx, cy - g), Offset(cx, cy + g), 3f); emboss(Offset(cx - g * 0.6f, cy + g * 0.5f), Offset(cx + g * 0.6f, cy + g * 0.5f), 3f) }
+        1 -> { embossCircle(Offset(cx, cy - g * 0.3f), g * 0.35f, 2.5f); emboss(Offset(cx, cy + g * 0.1f), Offset(cx, cy + g), 3f) }
+        2 -> { emboss(Offset(cx - g, cy - g * 0.2f), Offset(cx + g, cy - g * 0.2f), 3f); emboss(Offset(cx - g * 0.5f, cy + g * 0.6f), Offset(cx + g * 0.5f, cy + g * 0.6f), 3f) }
+        else -> { emboss(Offset(cx - g * 0.7f, cy - g), Offset(cx - g * 0.7f, cy + g), 3f); emboss(Offset(cx + g * 0.7f, cy - g), Offset(cx + g * 0.7f, cy + g), 3f) }
+    }
+}
+
+private fun octagon(l: Float, t: Float, r: Float, b: Float, cut: Float): Path = Path().apply {
+    moveTo(l + cut, t); lineTo(r - cut, t); lineTo(r, t + cut); lineTo(r, b - cut)
+    lineTo(r - cut, b); lineTo(l + cut, b); lineTo(l, b - cut); lineTo(l, t + cut); close()
+}
+
+/** Jagged electric arc from [a] to [b]: a gold glow with a pale core. */
 private fun DrawScope.bolt(rnd: Random, a: Offset, b: Offset, jitter: Float, alpha: Float) {
     if (alpha <= 0.01f) return
     val n = 9
@@ -108,17 +158,20 @@ private fun DrawScope.bolt(rnd: Random, a: Offset, b: Offset, jitter: Float, alp
             a.x + (b.x - a.x) * f + (rnd.nextFloat() - 0.5f) * jitter * 2f * wob,
             a.y + (b.y - a.y) * f + (rnd.nextFloat() - 0.5f) * jitter * 2f * wob
         )
-        drawLine(SparkCyan.copy(alpha = (0.35f * alpha).coerceIn(0f, 1f)), prev, cur, strokeWidth = 7f)
-        drawLine(Color.White.copy(alpha = (0.95f * alpha).coerceIn(0f, 1f)), prev, cur, strokeWidth = 2f)
+        drawLine(Lightning.copy(alpha = (0.35f * alpha).coerceIn(0f, 1f)), prev, cur, strokeWidth = 8f)
+        drawLine(LightningCore.copy(alpha = (0.95f * alpha).coerceIn(0f, 1f)), prev, cur, strokeWidth = 2f)
         prev = cur
     }
 }
 
+private data class SparkSpec(val birth: Float, val angle: Float, val speed: Float)
+
 /**
- * Full-screen gate played when the user taps "Enter XCosmo". Two armored bronze doors with
- * engraved ankhs and banding stay closed over the screen. Three concentric rings in the
- * centre turn in alternating directions, crackling with static sparks. Then the rings
- * retract and the doors part, revealing the XCosmo globe that is already running behind.
+ * Full-screen gate played when the user taps "Enter XCosmo". Oxblood armoured doors, with
+ * gold-embossed ankhs, hieroglyph columns and winged sun discs, stay closed over the screen.
+ * A steel ring mechanism in the centre turns in alternating directions, its gems and
+ * scarab catching the light and crackling with lightning. Then the rings retract and the
+ * doors part, revealing the XCosmo globe that is already running behind.
  * It consumes all touches while it runs.
  */
 @Composable
@@ -127,7 +180,8 @@ fun GateOpening(onDone: () -> Unit) {
     val finish by rememberUpdatedState(onDone)
     val tr = rememberInfiniteTransition(label = "gatefx")
     val fl by tr.animateFloat(0f, 1f, infiniteRepeatable(tween(1000, easing = LinearEasing)), label = "fl")
-    val rust = remember { val r = Random(5); List(320) { Triple(r.nextFloat(), r.nextFloat(), 0.10f + r.nextFloat() * 0.25f) } }
+    val glyphs = remember { val r = Random(9); List(64) { r.nextInt(4) } }
+    val rust = remember { val r = Random(5); List(260) { Triple(r.nextFloat(), r.nextFloat(), 0.10f + r.nextFloat() * 0.25f) } }
     val sparks = remember {
         val r = Random(23)
         List(40) { SparkSpec(0.12f + r.nextFloat() * 0.45f, r.nextFloat() * 6.2832f, 0.85f + r.nextFloat() * 0.3f) }
@@ -152,57 +206,47 @@ fun GateOpening(onDone: () -> Unit) {
             val half = w / 2f
             val shift = open * half
             val crackle = Random(frame * 7 + 1)
-            val R = min(half, h) * 0.3f
+            val R = min(half * 0.82f, h * 0.3f)
 
-            fun engraveRing(cx: Float, cy: Float, r: Float, width: Float) {
-                drawCircle(EngraveLight, radius = r, center = Offset(cx + 1.5f, cy + 1.5f), style = Stroke(width))
-                drawCircle(Engrave, radius = r, center = Offset(cx, cy), style = Stroke(width))
-            }
-            fun engraveLine(a: Offset, b: Offset, width: Float) {
-                drawLine(EngraveLight, Offset(a.x + 1.5f, a.y + 1.5f), Offset(b.x + 1.5f, b.y + 1.5f), strokeWidth = width)
-                drawLine(Engrave, a, b, strokeWidth = width)
-            }
-            fun engravePoly(pts: List<Offset>, width: Float) {
-                for (i in 0 until pts.size - 1) engraveLine(pts[i], pts[i + 1], width)
-            }
-            fun ankh(cx: Float, cy: Float, s: Float) {
-                engraveRing(cx, cy - s * 0.45f, s * 0.2f, 4f)
-                engraveLine(Offset(cx, cy - s * 0.25f), Offset(cx, cy + s * 0.6f), 4f)
-                engraveLine(Offset(cx - s * 0.3f, cy + s * 0.1f), Offset(cx + s * 0.3f, cy + s * 0.1f), 4f)
-            }
-
-            // A heavy armored door: bronze plates, rivets, rust, engraved ankh and banding, and a moving sheen
+            // One oxblood door: armour plates, glyph columns, octagonal panels, winged discs and rivets
             fun door(x: Float) {
                 drawRect(
-                    Brush.horizontalGradient(listOf(BronzeLo, BronzeHi, BronzeMid, BronzeLo), startX = x, endX = x + half),
+                    Brush.horizontalGradient(listOf(OxDark, OxBlood, OxHi, OxBlood, OxDark), startX = x, endX = x + half),
                     topLeft = Offset(x, 0f), size = Size(half, h)
                 )
-                for (k in 1 until 6) {
-                    val y = h * k / 6f
-                    drawLine(Engrave, Offset(x, y), Offset(x + half, y), strokeWidth = 3f)
-                    drawLine(EngraveLight, Offset(x, y + 2f), Offset(x + half, y + 2f), strokeWidth = 1f)
-                }
                 for ((nx, ny, a) in rust) {
-                    drawCircle(Engrave.copy(alpha = a), radius = 2.5f, center = Offset(x + nx * half, ny * h))
+                    drawCircle(OxDark.copy(alpha = a * 0.6f), radius = 2f, center = Offset(x + nx * half, ny * h))
                 }
-                for (k in 0 until 10) {
-                    val y = h * (k + 0.5f) / 10f
-                    for (rx in listOf(x + half * 0.04f, x + half * 0.96f)) {
-                        drawCircle(Engrave, radius = 6.5f, center = Offset(rx, y))
-                        drawCircle(EngraveLight, radius = 3f, center = Offset(rx - 1.5f, y - 1.5f))
+                // Raised glyph columns on both outer edges
+                for (col in 0..1) {
+                    val cx = if (col == 0) x + half * 0.11f else x + half * 0.89f
+                    drawRect(OxDark.copy(alpha = 0.55f), topLeft = Offset(cx - half * 0.06f, 0f), size = Size(half * 0.12f, h))
+                    for (row in 0 until 22) {
+                        val yc = h * (0.04f + (row + 0.5f) / 22f * 0.92f)
+                        glyph(cx, yc, half * 0.035f, glyphs[(row * 2 + col) % glyphs.size])
                     }
                 }
-                // Engraved frame, ankhs and a zigzag band
-                val inset = half * 0.1f
-                engraveLine(Offset(x + inset, h * 0.05f), Offset(x + half - inset, h * 0.05f), 3f)
-                engraveLine(Offset(x + inset, h * 0.95f), Offset(x + half - inset, h * 0.95f), 3f)
-                ankh(x + half / 2f, h * 0.2f, half * 0.28f)
-                ankh(x + half / 2f, h * 0.8f, half * 0.28f)
-                val zig = mutableListOf<Offset>()
-                for (i in 0..8) zig.add(Offset(x + inset + (half - 2f * inset) * i / 8f, h * 0.5f + if (i % 2 == 0) -10f else 10f))
-                engravePoly(zig, 3f)
-
-                // Sheen sweeping across the plate
+                // Winged sun discs on the top and bottom rails
+                wingDisc(x + half / 2f, h * 0.06f, half * 0.1f)
+                wingDisc(x + half / 2f, h * 0.94f, half * 0.1f)
+                // Octagonal panels with an ankh in each
+                for ((top, bottom) in listOf(0.12f to 0.4f, 0.6f to 0.88f)) {
+                    val l = x + half * 0.2f
+                    val r = x + half * 0.8f
+                    val t = h * top
+                    val b = h * bottom
+                    val oct = octagon(l, t, r, b, half * 0.1f)
+                    drawPath(oct, OxDark.copy(alpha = 0.65f))
+                    drawPath(oct, GoldDeep, style = Stroke(4f))
+                    ankh(x + half / 2f, (t + b) / 2f, half * 0.26f)
+                }
+                // Rivets at the panel corners
+                for (ry in listOf(0.12f, 0.4f, 0.6f, 0.88f)) for (rx in listOf(0.2f, 0.8f)) {
+                    val rc = Offset(x + half * rx, h * ry)
+                    drawCircle(OxDark, radius = 6f, center = rc)
+                    drawCircle(GoldLip.copy(alpha = 0.6f), radius = 2.5f, center = Offset(rc.x - 1.5f, rc.y - 1.5f))
+                }
+                // Sheen sweeping over the armour
                 val sheenX = -0.2f * w + 1.4f * w * seg(p, 0f, 0.6f)
                 drawRect(
                     Brush.horizontalGradient(listOf(Color.Transparent, Color(0x33FFD2B0), Color.Transparent), startX = sheenX - w * 0.15f, endX = sheenX + w * 0.15f),
@@ -212,57 +256,83 @@ fun GateOpening(onDone: () -> Unit) {
             door(-shift)
             door(half + shift)
 
-            // Inner edges of the doors pick up the charge
+            // Inner edges of the doors catch the charge
             val edgeA = (0.25f + 0.75f * charge) * (1f - open)
-            drawLine(SparkCyan.copy(alpha = edgeA), Offset(half - shift, 0f), Offset(half - shift, h), strokeWidth = 3f)
-            drawLine(SparkCyan.copy(alpha = edgeA), Offset(half + shift, 0f), Offset(half + shift, h), strokeWidth = 3f)
+            drawLine(Lightning.copy(alpha = edgeA), Offset(half - shift, 0f), Offset(half - shift, h), strokeWidth = 3f)
+            drawLine(Lightning.copy(alpha = edgeA), Offset(half + shift, 0f), Offset(half + shift, h), strokeWidth = 3f)
 
-            // Central mechanism: three rings turn in alternating directions, a fixed core remains.
-            // Rings retract into the centre as the doors part.
+            // Central mechanism: rings turn in alternating directions, a scarab sits at the core.
+            // It retracts into the centre as the doors part.
             if (mech > 0.02f) {
                 val scale = 0.4f + 0.6f * mech
-                if (charge > 0f) drawCircle(SparkCyan.copy(alpha = 0.22f * charge * mech), radius = R * 1.3f, center = c)
+                drawCircle(
+                    Brush.radialGradient(
+                        listOf(Lightning.copy(alpha = 0.35f * charge * mech), Color(0xFF1A0608).copy(alpha = 0.85f * mech), Color.Transparent),
+                        center = c, radius = R * 1.3f
+                    ),
+                    radius = R * 1.3f, center = c
+                )
 
-                fun ring(r: Float, rot: Float, ticks: Int, band: Float) {
+                fun ring(r: Float, rot: Float, marks: Int, band: Float, gems: Boolean) {
                     val rr = r * scale
                     withTransform({ rotate(rot, c) }) {
-                        drawCircle(BronzeMid, radius = rr, center = c)
-                        drawCircle(Engrave, radius = rr, center = c, style = Stroke(band * scale))
-                        drawCircle(EngraveLight, radius = rr - band * 0.45f * scale, center = Offset(c.x + 1f, c.y + 1f), style = Stroke(1.5f))
-                        for (i in 0 until ticks) {
-                            val a = 2f * PI.toFloat() * i / ticks
+                        drawCircle(SteelDark, radius = rr, center = c)
+                        drawCircle(Steel, radius = rr - band * 0.15f * scale, center = c, style = Stroke(band * 0.7f * scale))
+                        drawCircle(SteelHi.copy(alpha = 0.7f), radius = rr - band * 0.55f * scale, center = c, style = Stroke(1.5f))
+                        drawCircle(OxDark, radius = rr, center = c, style = Stroke(2f))
+                        for (i in 0 until marks) {
+                            val a = 2f * PI.toFloat() * i / marks
                             val ca = cos(a)
                             val sa = sin(a)
-                            drawLine(Engrave,
-                                Offset(c.x + ca * (rr - band * 0.4f * scale), c.y + sa * (rr - band * 0.4f * scale)),
-                                Offset(c.x + ca * (rr - band * 0.05f * scale), c.y + sa * (rr - band * 0.05f * scale)),
-                                strokeWidth = 2.5f)
+                            val len = if (i % 2 == 0) 1f else 0.6f
+                            val inner = rr - band * (0.4f + 0.3f * (1f - len)) * scale
+                            val outer = rr - band * 0.1f * scale
+                            drawLine(OxDark, Offset(c.x + ca * inner, c.y + sa * inner), Offset(c.x + ca * outer, c.y + sa * outer), strokeWidth = 3f)
+                        }
+                        if (gems) for (k in 0 until 4) {
+                            val a = k * PI.toFloat() / 2f
+                            val ca = cos(a)
+                            val sa = sin(a)
+                            val tipR = rr + band * 0.7f
+                            val baseR = rr - band * 0.2f
+                            val tang = band * 0.45f
+                            val gem = Path().apply {
+                                moveTo(c.x + ca * tipR, c.y + sa * tipR)
+                                lineTo(c.x + ca * baseR - sa * tang, c.y + sa * baseR + ca * tang)
+                                lineTo(c.x + ca * baseR + sa * tang, c.y + sa * baseR - ca * tang)
+                                close()
+                            }
+                            drawPath(gem, Gem)
+                            drawPath(gem, GoldDeep, style = Stroke(2f))
                         }
                     }
                 }
-                ring(R, rot = 540f * spinEase, ticks = 24, band = R * 0.14f)        // outer: clockwise
-                ring(R * 0.74f, rot = -810f * spinEase, ticks = 16, band = R * 0.12f) // middle: anticlockwise
-                ring(R * 0.5f, rot = 1080f * spinEase, ticks = 12, band = R * 0.1f)   // inner: clockwise, fastest
+                ring(R, rot = 540f * spinEase, marks = 28, band = R * 0.16f, gems = true)                // outer: clockwise
+                ring(R * 0.74f, rot = -810f * spinEase, marks = 20, band = R * 0.13f, gems = false)     // middle: anticlockwise
+                ring(R * 0.5f, rot = 1080f * spinEase, marks = 14, band = R * 0.1f, gems = false)       // inner: clockwise, fastest
 
-                // Core stays fixed, with a lightning glyph cut into it
-                drawCircle(Engrave, radius = R * 0.22f * scale, center = c)
-                drawCircle(BronzeHi, radius = R * 0.22f * scale, center = c, style = Stroke(3f))
-                val g = R * 0.16f * scale
-                engravePoly(
-                    listOf(Offset(c.x + g * 0.3f, c.y - g), Offset(c.x - g * 0.35f, c.y - g * 0.1f),
-                        Offset(c.x + g * 0.3f, c.y + g * 0.05f), Offset(c.x - g * 0.25f, c.y + g)),
-                    3f
-                )
+                // Scarab at the core, fixed while the rings turn
+                val s = R * 0.2f * scale
+                for (k in 0 until 12) {
+                    val a = k * 30f * DEG
+                    emboss(Offset(c.x + cos(a) * s * 1.25f, c.y + sin(a) * s * 1.25f), Offset(c.x + cos(a) * s * 1.6f, c.y + sin(a) * s * 1.6f), 3f)
+                }
+                drawCircle(GoldDeep, radius = s * 1.05f, center = c)
+                drawCircle(OxDark, radius = s * 0.95f, center = c)
+                drawCircle(GoldLip.copy(alpha = 0.6f), radius = s * 0.95f, center = c, style = Stroke(2f))
+                drawOval(Gem, topLeft = Offset(c.x - s * 0.35f, c.y - s * 0.45f), size = Size(s * 0.7f, s * 0.9f))
+                drawOval(GoldLip, topLeft = Offset(c.x - s * 0.95f, c.y - s * 0.3f), size = Size(s * 0.55f, s * 0.6f), style = Stroke(3f))
+                drawOval(GoldLip, topLeft = Offset(c.x + s * 0.4f, c.y - s * 0.3f), size = Size(s * 0.55f, s * 0.6f), style = Stroke(3f))
+                drawCircle(OxDark, radius = s * 0.12f, center = Offset(c.x, c.y - s * 0.5f))
 
-                // Electric arcs leap between the rings while they turn
+                // Lightning leaping from the rings out toward the armour
                 val arcA = seg(p, 0.1f, 0.3f) * (1f - seg(p, 0.5f, 0.65f)) * mech
                 if (arcA > 0.02f) {
-                    repeat(3) {
+                    repeat(4) {
                         val a1 = crackle.nextFloat() * 6.2832f
-                        val a2 = a1 + (crackle.nextFloat() - 0.5f) * 1.2f
                         val p1 = Offset(c.x + cos(a1) * R * scale, c.y + sin(a1) * R * scale)
-                        val p2 = Offset(c.x + cos(a2) * R * 0.5f * scale, c.y + sin(a2) * R * 0.5f * scale)
-                        bolt(crackle, p1, p2, 8f, arcA)
+                        val p2 = Offset(c.x + cos(a1 + (crackle.nextFloat() - 0.5f) * 0.9f) * R * 1.25f, c.y + sin(a1 + (crackle.nextFloat() - 0.5f) * 0.9f) * R * 1.25f)
+                        bolt(crackle, p1, p2, 10f, arcA)
                     }
                 }
 
@@ -270,25 +340,24 @@ fun GateOpening(onDone: () -> Unit) {
                 val sparkA = seg(p, 0.1f, 0.25f) * (1f - seg(p, 0.5f, 0.6f))
                 if (sparkA > 0.02f) {
                     val sr = Random(frame * 13 + 5)
-                    for (s in sparks) {
-                        val age = p - s.birth
+                    for (sp in sparks) {
+                        val age = p - sp.birth
                         if (age < 0f || age > 0.18f) continue
                         val t = age / 0.18f
-                        val spinAng = 540f * (seg(s.birth, 0f, 0.7f) * seg(s.birth, 0f, 0.7f)) * DEG
-                        val ang = s.angle + spinAng + (sr.nextFloat() - 0.5f) * 0.2f
+                        val spinAng = 540f * (seg(sp.birth, 0f, 0.7f) * seg(sp.birth, 0f, 0.7f)) * DEG
+                        val ang = sp.angle + spinAng + (sr.nextFloat() - 0.5f) * 0.2f
                         val r0 = R * scale
-                        val r1 = r0 + R * 0.35f * t * s.speed
+                        val r1 = r0 + R * 0.35f * t * sp.speed
                         val pos = Offset(c.x + cos(ang) * r1, c.y + sin(ang) * r1)
                         val a = (1f - t) * sparkA
-                        drawCircle(SparkCyan.copy(alpha = (0.35f * a).coerceIn(0f, 1f)), radius = 6f, center = pos)
-                        drawCircle(Color.White.copy(alpha = a.coerceIn(0f, 1f)), radius = 1.6f, center = pos)
+                        drawCircle(Lightning.copy(alpha = (0.35f * a).coerceIn(0f, 1f)), radius = 6f, center = pos)
+                        drawCircle(LightningCore.copy(alpha = a.coerceIn(0f, 1f)), radius = 1.6f, center = pos)
                     }
                 }
             }
 
-            // Doors have parted: the globe behind is what shows through the gap
-
-            // Lightning inside the gap while the doors leave
+            // Doors have parted: the globe behind shows through the gap.
+            // A last flicker of lightning in the gap as the doors leave.
             val gapA = seg(p, 0.4f, 0.6f) * (1f - seg(p, 0.7f, 0.85f))
             if (gapA > 0.02f) {
                 repeat(2) {
@@ -299,5 +368,3 @@ fun GateOpening(onDone: () -> Unit) {
         }
     }
 }
-
-private data class SparkSpec(val birth: Float, val angle: Float, val speed: Float)
