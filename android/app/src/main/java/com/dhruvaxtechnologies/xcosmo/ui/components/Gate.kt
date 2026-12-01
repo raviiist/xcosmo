@@ -32,7 +32,8 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
@@ -147,7 +148,10 @@ private data class SparkSpec(val birth: Float, val angle: Float, val speed: Floa
  */
 @Composable
 fun GateOpening(onDone: () -> Unit) {
-    val art = imageResource(R.drawable.gate_doors)
+    val ctx = LocalContext.current
+    val art = remember(ctx) {
+        android.graphics.BitmapFactory.decodeResource(ctx.resources, R.drawable.gate_doors).asImageBitmap()
+    }
     val anim = remember { Animatable(0f) }
     val finish by rememberUpdatedState(onDone)
     val tr = rememberInfiniteTransition(label = "gatefx")
