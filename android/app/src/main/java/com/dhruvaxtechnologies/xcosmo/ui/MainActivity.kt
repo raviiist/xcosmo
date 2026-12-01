@@ -134,7 +134,7 @@ class MainActivity : ComponentActivity() {
         compose.setContent {
             val lang by Graph.prefs.language.collectAsStateWithLifecycle()
             val onboarded by Graph.prefs.onboarded.collectAsStateWithLifecycle()
-            var gateIntro by remember { mutableStateOf(false) }
+            var gateActive by remember { mutableStateOf(false) }
             CompositionLocalProvider(
                 LocalLang provides lang.ifBlank { "en" },
                 LocalLayoutDirection provides if (lang == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr,
@@ -143,17 +143,19 @@ class MainActivity : ComponentActivity() {
                     Box(Modifier.fillMaxSize()) {
                         when {
                             lang.isBlank() -> LanguageScreen(onDone = { Graph.prefs.setLanguage(it) })
-                            !onboarded -> OnboardingScreen(onDone = {
-                                gateIntro = true
+                            // Entering XCosmo marks onboarding done at once, so the real home screen (and its globe)
+                            // is already composed underneath while the gate animates on top of it.
+                            !onboarded -> OnboardingScreen(onEnter = {
+                                gateActive = true
                                 Graph.prefs.setOnboarded(true)
-                                if (Build.VERSION.SDK_INT >= 33) notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
-                                Workers.replanSoon(this@MainActivity)
                             })
-                            else -> {
-                                AppRoot(nav)
-                                if (gateIntro) com.dhruvaxtechnologies.xcosmo.ui.components.GateVeil(onFinished = { gateIntro = false })
-                            }
+                            else -> AppRoot(nav)
                         }
+                        if (gateActive) com.dhruvaxtechnologies.xcosmo.ui.components.GateOpening(onDone = {
+                            gateActive = false
+                            if (Build.VERSION.SDK_INT >= 33) notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            Workers.replanSoon(this@MainActivity)
+                        })
                     }
                 }
             }
