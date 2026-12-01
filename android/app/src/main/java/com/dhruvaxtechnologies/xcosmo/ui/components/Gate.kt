@@ -29,6 +29,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextAlign
@@ -41,6 +42,11 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 private val FlashWhite = Color(0xFFD9FDFF)
+private val BronzeHi = Color(0xFF8A4A2A)
+private val BronzeMid = Color(0xFF5A2A1A)
+private val BronzeLo = Color(0xFF2A120A)
+private val Engrave = Color(0xFF1A0804)
+private val EngraveLight = Color(0x66FFB070)
 
 private fun seg(p: Float, a: Float, b: Float): Float = ((p - a) / (b - a)).coerceIn(0f, 1f)
 
@@ -63,31 +69,23 @@ fun GatewayBackground(modifier: Modifier = Modifier) {
         val horizon = h * 0.6f
         val vp = Offset(w / 2f, horizon)
 
-        // Sky and floor
         drawRect(Brush.verticalGradient(listOf(X.Void, Color(0xFF0B0632), Color(0xFF1C0A44)), startY = 0f, endY = horizon))
         drawRect(Color(0xFF05021A), topLeft = Offset(0f, horizon), size = Size(w, h - horizon))
-
-        // Glow behind the portal
         drawRect(
             Brush.radialGradient(
                 listOf(X.Cyan.copy(alpha = 0.28f * pulse), Color(0xFF7A3CFF).copy(alpha = 0.14f), Color.Transparent),
                 center = vp, radius = w * 0.7f
             )
         )
-
-        // Floor grid converging on the vanishing point
         for (i in -8..8) {
             val xb = w / 2f + i * w / 8f
             drawLine(X.Violet.copy(alpha = 0.22f), vp, Offset(xb, h), strokeWidth = 1.2f)
         }
-        // Horizontal lines rushing toward the viewer
         for (k in 0 until 14) {
             val z = ((k + t) / 14f).let { it * it }
             val y = horizon + (h - horizon) * z
             drawLine(X.Violet.copy(alpha = (0.05f + 0.35f * z).coerceIn(0f, 1f)), Offset(0f, y), Offset(w, y), strokeWidth = 1.2f + z)
         }
-
-        // Portal ring standing on the horizon, with rings expanding from it
         val rx = w * 0.32f
         val ry = rx * 0.32f
         for (j in 0 until 3) {
@@ -99,36 +97,56 @@ fun GatewayBackground(modifier: Modifier = Modifier) {
         }
         drawOval(X.Cyan.copy(alpha = 0.9f * pulse), topLeft = Offset(vp.x - rx, vp.y - ry), size = Size(rx * 2f, ry * 2f), style = Stroke(width = 4f))
         drawOval(X.Violet.copy(alpha = 0.6f), topLeft = Offset(vp.x - rx * 0.9f, vp.y - ry * 0.9f), size = Size(rx * 1.8f, ry * 1.8f), style = Stroke(width = 1.5f))
-
-        // Sweeping scanline
         val sy = t * h
         drawRect(Brush.verticalGradient(listOf(Color.Transparent, X.Cyan.copy(alpha = 0.08f), Color.Transparent), startY = sy - 40f, endY = sy + 40f))
     }
 }
 
+/** Jagged electric arc from [a] to [b]: a cyan glow with a white core. */
+private fun DrawScope.bolt(rnd: Random, a: Offset, b: Offset, jitter: Float, alpha: Float) {
+    if (alpha <= 0.01f) return
+    val n = 9
+    var prev = a
+    for (i in 1..n) {
+        val f = i.toFloat() / n
+        val wob = if (i == n) 0f else 1f
+        val cur = Offset(
+            a.x + (b.x - a.x) * f + (rnd.nextFloat() - 0.5f) * jitter * 2f * wob,
+            a.y + (b.y - a.y) * f + (rnd.nextFloat() - 0.5f) * jitter * 2f * wob
+        )
+        drawLine(X.Cyan.copy(alpha = (0.35f * alpha).coerceIn(0f, 1f)), prev, cur, strokeWidth = 7f)
+        drawLine(Color.White.copy(alpha = (0.95f * alpha).coerceIn(0f, 1f)), prev, cur, strokeWidth = 2f)
+        prev = cur
+    }
+}
+
 /**
- * Full-screen gate animation played when the user taps "Enter XCosmo".
- * Steel doors charge, slide apart onto a warp tunnel, flash, then call [onDone].
- * It consumes all touches while it runs.
+ * Full-screen gate played when the user taps "Enter XCosmo". Bronze doors, riveted and
+ * engraved, charge with lightning along the seam, then part onto a warp tunnel and flash
+ * into the app. It consumes all touches while it runs.
  */
 @Composable
 fun GateOpening(onDone: () -> Unit) {
     val anim = remember { Animatable(0f) }
     val finish by rememberUpdatedState(onDone)
+    val tr = rememberInfiniteTransition(label = "gatefx")
+    val fl by tr.animateFloat(0f, 1f, infiniteRepeatable(tween(1000, easing = LinearEasing)), label = "fl")
+    val rust = remember { val r = Random(5); List(320) { Triple(r.nextFloat(), r.nextFloat(), 0.10f + r.nextFloat() * 0.25f) } }
     val streaks = remember {
         val r = Random(11)
         List(90) { Triple(r.nextFloat() * 6.2832f, r.nextFloat(), 0.35f + r.nextFloat() * 0.65f) }
     }
     LaunchedEffect(Unit) {
-        anim.animateTo(1f, tween(2300, easing = LinearEasing))
+        anim.animateTo(1f, tween(2800, easing = LinearEasing))
         finish()
     }
     val p = anim.value
-    val charge = seg(p, 0f, 0.25f)
-    val open = easeInOutCubic(seg(p, 0.22f, 0.62f))
-    val tunnel = seg(p, 0.5f, 0.95f)
-    val flash = seg(p, 0.86f, 1f)
-    val textA = seg(p, 0.04f, 0.18f) * (1f - seg(p, 0.5f, 0.7f))
+    val charge = seg(p, 0f, 0.3f)
+    val open = easeInOutCubic(seg(p, 0.28f, 0.66f))
+    val tunnel = seg(p, 0.55f, 0.95f)
+    val flash = seg(p, 0.9f, 1f)
+    val textA = seg(p, 0.04f, 0.2f) * (1f - seg(p, 0.55f, 0.75f))
+    val frame = (fl * 12f).toInt()
 
     Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { } }) {
         Canvas(Modifier.fillMaxSize()) {
@@ -138,12 +156,25 @@ fun GateOpening(onDone: () -> Unit) {
             val maxR = hypot(w / 2f, h / 2f)
             val half = w / 2f
             val shift = open * half
+            val crackle = Random(frame * 7 + 1)
 
-            // 1. Warp tunnel, revealed as the doors part
+            // Engraving helpers: a dark groove with a lit lip below it
+            fun engraveRing(cx: Float, cy: Float, r: Float, width: Float) {
+                drawCircle(EngraveLight, radius = r, center = Offset(cx + 1.5f, cy + 1.5f), style = Stroke(width))
+                drawCircle(Engrave, radius = r, center = Offset(cx, cy), style = Stroke(width))
+            }
+            fun engravePoly(pts: List<Offset>, width: Float) {
+                for (i in 0 until pts.size - 1) {
+                    drawLine(EngraveLight, Offset(pts[i].x + 1.5f, pts[i].y + 1.5f), Offset(pts[i + 1].x + 1.5f, pts[i + 1].y + 1.5f), strokeWidth = width)
+                    drawLine(Engrave, pts[i], pts[i + 1], strokeWidth = width)
+                }
+            }
+
+            // 1. Dark, warm tunnel revealed as the doors part
             drawRect(
                 Brush.radialGradient(
-                    listOf(FlashWhite.copy(alpha = 0.9f * tunnel), Color(0xFF7A3CFF).copy(alpha = 0.5f * tunnel), X.Void),
-                    center = c, radius = maxR * 0.8f
+                    listOf(Color(0xFFFFD7A0).copy(alpha = 0.85f * tunnel), Color(0xFF8A3A1A).copy(alpha = 0.5f * tunnel), Color(0xFF1A0804)),
+                    center = c, radius = maxR * 0.75f
                 )
             )
             if (tunnel > 0f) {
@@ -152,29 +183,71 @@ fun GateOpening(onDone: () -> Unit) {
                     val dy = sin(ang)
                     val r0 = maxR * (0.02f + off * 0.5f * tunnel)
                     val r1 = r0 + maxR * sp * tunnel * 0.9f
-                    drawLine(Color.White.copy(alpha = ((0.2f + 0.8f * sp) * tunnel).coerceIn(0f, 1f)),
+                    drawLine(Color(0xFFFFE6C2).copy(alpha = ((0.2f + 0.8f * sp) * tunnel).coerceIn(0f, 1f)),
                         Offset(c.x + dx * r0, c.y + dy * r0), Offset(c.x + dx * r1, c.y + dy * r1),
                         strokeWidth = 1.5f + 2f * sp)
                 }
             }
+            // Lightning inside the tunnel as the doors clear
+            if (open > 0.3f && flash < 1f) {
+                repeat(3) {
+                    val ang = crackle.nextFloat() * 6.2832f
+                    val a = Offset(c.x + cos(ang) * maxR * 0.05f, c.y + sin(ang) * maxR * 0.05f)
+                    val b = Offset(c.x + cos(ang) * maxR * 0.4f, c.y + sin(ang) * maxR * 0.4f)
+                    bolt(crackle, a, b, 22f, tunnel * (1f - flash))
+                }
+            }
 
-            // 2. Steel doors sliding apart
+            // 2. Bronze doors: plates, rust, rivets, engraved rings and a lightning glyph
             fun door(x: Float) {
                 drawRect(
-                    Brush.horizontalGradient(listOf(Color(0xFF0B1230), Color(0xFF1C2A63), Color(0xFF0B1230)), startX = x, endX = x + half),
+                    Brush.horizontalGradient(listOf(BronzeLo, BronzeHi, BronzeMid, BronzeLo), startX = x, endX = x + half),
                     topLeft = Offset(x, 0f), size = Size(half, h)
                 )
-                var y = 0f
-                while (y < h) {
-                    drawLine(X.Cyan.copy(alpha = 0.07f), Offset(x, y), Offset(x + half, y), strokeWidth = 1f)
-                    y += 28f
+                // Plate seams
+                for (k in 1 until 6) {
+                    val y = h * k / 6f
+                    drawLine(Engrave, Offset(x, y), Offset(x + half, y), strokeWidth = 3f)
+                    drawLine(Color(0x44FFB070), Offset(x, y + 2f), Offset(x + half, y + 2f), strokeWidth = 1f)
                 }
+                // Rust and wear
+                for ((nx, ny, a) in rust) {
+                    drawCircle(Engrave.copy(alpha = a), radius = 2.5f, center = Offset(x + nx * half, ny * h))
+                }
+                // Rivets along the outer and inner edges
+                for (k in 0 until 10) {
+                    val y = h * (k + 0.5f) / 10f
+                    for (rx in listOf(x + half * 0.04f, x + half * 0.96f)) {
+                        drawCircle(Engrave, radius = 6.5f, center = Offset(rx, y))
+                        drawCircle(EngraveLight, radius = 3f, center = Offset(rx - 1.5f, y - 1.5f))
+                    }
+                }
+                // Engraved concentric rings and a broken rune ring
+                val cx = x + half / 2f
+                val cy = h / 2f
+                val R = minOf(half, h) * 0.34f
+                engraveRing(cx, cy, R, 4f)
+                engraveRing(cx, cy, R * 0.78f, 2.5f)
+                for (k in 0 until 6) {
+                    drawArc(Engrave, startAngle = k * 60f + 8f, sweepAngle = 40f, useCenter = false,
+                        topLeft = Offset(cx - R * 1.12f, cy - R * 1.12f), size = Size(R * 2.24f, R * 2.24f), style = Stroke(3f))
+                }
+                // Lightning glyph in the medallion
+                val g = R * 0.55f
+                engravePoly(
+                    listOf(
+                        Offset(cx + g * 0.25f, cy - g), Offset(cx - g * 0.35f, cy - g * 0.1f),
+                        Offset(cx + g * 0.3f, cy + g * 0.05f), Offset(cx - g * 0.25f, cy + g)
+                    ), 5f
+                )
             }
             door(-shift)
             door(half + shift)
-            // Bright inner edges of the doors
-            drawLine(X.Cyan.copy(alpha = 0.9f), Offset(half - shift, 0f), Offset(half - shift, h), strokeWidth = 3f)
-            drawLine(X.Cyan.copy(alpha = 0.9f), Offset(half + shift, 0f), Offset(half + shift, h), strokeWidth = 3f)
+
+            // Inner edge of each door glows while charging
+            val edgeA = (0.3f + 0.7f * charge) * (1f - flash)
+            drawLine(X.Cyan.copy(alpha = edgeA), Offset(half - shift, 0f), Offset(half - shift, h), strokeWidth = 3f)
+            drawLine(X.Cyan.copy(alpha = edgeA), Offset(half + shift, 0f), Offset(half + shift, h), strokeWidth = 3f)
 
             // 3. Light seam between the doors
             val seamW = 4f + 60f * open
@@ -188,11 +261,18 @@ fun GateOpening(onDone: () -> Unit) {
                 topLeft = Offset(c.x - seamW, 0f), size = Size(seamW * 2f, h)
             )
 
-            // 4. Charging rings, fading as the gate opens
-            if (charge > 0f) {
-                val fade = charge * (1f - open) * (1f - flash)
-                drawCircle(X.Cyan.copy(alpha = (0.8f * fade).coerceIn(0f, 1f)), radius = w * 0.14f + w * 0.42f * charge, center = c, style = Stroke(width = 3f))
-                drawCircle(X.Violet.copy(alpha = (0.6f * fade).coerceIn(0f, 1f)), radius = w * 0.10f + w * 0.30f * charge, center = c, style = Stroke(width = 2f))
+            // 4. Lightning crawling along the seam and across the doors while charging
+            val boltA = charge * (1f - open) * (1f - flash)
+            if (boltA > 0.02f) {
+                repeat(3) {
+                    val y0 = crackle.nextFloat() * h * 0.3f
+                    bolt(crackle, Offset(c.x, y0), Offset(c.x + (crackle.nextFloat() - 0.5f) * 30f, h * (0.5f + crackle.nextFloat() * 0.5f)), 16f, boltA)
+                }
+                repeat(2) {
+                    val y = h * (0.15f + crackle.nextFloat() * 0.7f)
+                    val side = if (crackle.nextBoolean()) 1f else -1f
+                    bolt(crackle, Offset(c.x, y), Offset(c.x + side * w * (0.15f + crackle.nextFloat() * 0.2f), y + (crackle.nextFloat() - 0.5f) * 80f), 14f, boltA * 0.9f)
+                }
             }
 
             // 5. Final flash into the app
@@ -206,7 +286,6 @@ fun GateOpening(onDone: () -> Unit) {
             textAlign = TextAlign.Center,
             modifier = Modifier.align(Alignment.Center)
         )
-        // Progress line near the bottom
         Box(
             Modifier.align(Alignment.BottomCenter).padding(bottom = 56.dp).fillMaxWidth(0.6f).height(2.dp)
                 .background(X.Cyan.copy(alpha = 0.2f))
