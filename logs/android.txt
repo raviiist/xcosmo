@@ -1,5 +1,5 @@
-run: https://github.com/raviiist/xcosmo/actions/runs/46578448163
-time: Tue Dec  1 04:52:50 UTC 2026
+run: https://github.com/raviiist/xcosmo/actions/runs/46582839270
+time: Tue Dec  1 05:31:38 UTC 2026
 status: success
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
@@ -20,15 +20,15 @@ Daemon will be stopped at the end of the build
 > Task :app:parseDebugLocalResources
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
-> Task :app:processDebugManifestForPackage
-> Task :app:javaPreCompileDebug
 > Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebug
 > Task :app:javaPreCompileDebugUnitTest
+> Task :app:processDebugManifestForPackage
 > Task :app:processDebugResources
 > Task :app:compileDebugKotlin
 > Task :app:compileDebugJavaWithJavac
-> Task :app:processDebugJavaRes
 > Task :app:bundleDebugClassesToCompileJar
+> Task :app:processDebugJavaRes
 > Task :app:bundleDebugClassesToRuntimeJar
 > Task :app:compileDebugUnitTestKotlin
 > Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
@@ -40,7 +40,7 @@ CustomObjectsTest > stateVectorFitsSgp4 FAILED
     java.lang.NumberFormatException at CustomObjectsTest.kt:58
 
 13 tests completed, 1 failed
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796100559351.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796102749462.json
 
 FAILURE: Build failed with an exception.
 
@@ -51,7 +51,7 @@ Execution failed for task ':app:testDebugUnitTest'.
 * Try:
 > Run with --scan to get full insights.
 
-BUILD FAILED in 39s
+BUILD FAILED in 1m 7s
 26 actionable tasks: 26 executed
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
@@ -91,40 +91,40 @@ Daemon will be stopped at the end of the build
 > Task :app:checkDebugDuplicateClasses
 > Task :app:mergeDebugNativeLibs
 > Task :app:mergeLibDexDebug
+
+> Task :app:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libimage_processing_util_jni.so, libsurface_util_jni.so. Run with --info option to learn more.
+
 > Task :app:mergeProjectDexDebug
 > Task :app:validateSigningDebug
 > Task :app:writeDebugAppMetadata
 > Task :app:writeDebugSigningConfigVersions
 > Task :app:preReleaseBuild UP-TO-DATE
 > Task :app:mergeReleaseJniLibFolders
-
-> Task :app:stripDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libimage_processing_util_jni.so, libsurface_util_jni.so. Run with --info option to learn more.
-
 > Task :app:mergeReleaseNativeLibs
 > Task :app:buildKotlinToolingMetadata
-> Task :app:checkReleaseDuplicateClasses
+> Task :app:mergeDebugJavaResource
 
 > Task :app:stripReleaseDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libimage_processing_util_jni.so, libsurface_util_jni.so. Run with --info option to learn more.
 
 > Task :app:generateReleaseBuildConfig
+> Task :app:checkReleaseDuplicateClasses
 > Task :app:extractReleaseNativeSymbolTables
 > Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
 > Task :app:processReleaseNavigationResources
 > Task :app:checkReleaseAarMetadata
-> Task :app:generateReleaseResValues
 > Task :app:compileReleaseNavigationResources
+> Task :app:generateReleaseResValues
 > Task :app:mapReleaseSourceSetPaths
 > Task :app:generateReleaseResources
-> Task :app:mergeDebugJavaResource
 > Task :app:packageReleaseResources
 > Task :app:createReleaseCompatibleScreenManifests
 > Task :app:extractDeepLinksRelease
 > Task :app:processReleaseMainManifest
 > Task :app:processReleaseManifest
-> Task :app:processReleaseManifestForPackage
 > Task :app:parseReleaseLocalResources
+> Task :app:processReleaseManifestForPackage
 > Task :app:javaPreCompileRelease
 > Task :app:mergeReleaseResources
 > Task :app:mergeReleaseArtProfile
@@ -143,24 +143,24 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:writeReleaseSigningConfigVersions
 > Task :app:configureReleaseDependencies
 > Task :app:preDevunlockedBuild UP-TO-DATE
-> Task :app:processReleaseResources
 > Task :app:parseReleaseIntegrityConfig
 > Task :app:mergeDevunlockedJniLibFolders
 > Task :app:mergeDevunlockedNativeLibs
 > Task :app:checkDevunlockedDuplicateClasses
 > Task :app:generateDevunlockedBuildConfig
-> Task :app:checkDevunlockedAarMetadata
 
 > Task :app:stripDevunlockedDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libimage_processing_util_jni.so, libsurface_util_jni.so. Run with --info option to learn more.
 
-> Task :app:processDevunlockedNavigationResources
+> Task :app:checkDevunlockedAarMetadata
 > Task :app:extractDevunlockedNativeSymbolTables
-> Task :app:compileDevunlockedNavigationResources
+> Task :app:processDevunlockedNavigationResources
 > Task :app:mergeDevunlockedNativeDebugMetadata NO-SOURCE
+> Task :app:compileDevunlockedNavigationResources
 > Task :app:generateDevunlockedResValues
 > Task :app:mapDevunlockedSourceSetPaths
 > Task :app:generateDevunlockedResources
+> Task :app:processReleaseResources
 > Task :app:packageDevunlockedResources
 > Task :app:parseDevunlockedLocalResources
 > Task :app:createDevunlockedCompatibleScreenManifests
@@ -175,10 +175,10 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:compileDevunlockedShaders NO-SOURCE
 > Task :app:generateDevunlockedAssets UP-TO-DATE
 > Task :app:mergeDevunlockedAssets
+> Task :app:mergeDevunlockedResources
 > Task :app:compressDevunlockedAssets
 > Task :app:extractDevunlockedVersionControlInfo
 > Task :app:collectDevunlockedDependencies
-> Task :app:mergeDevunlockedResources
 > Task :app:sdkDevunlockedDependencyData
 > Task :app:validateSigningDevunlocked
 > Task :app:writeDevunlockedAppMetadata
@@ -190,16 +190,16 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:assembleDebug
 > Task :app:compileReleaseKotlin
 > Task :app:compileDevunlockedKotlin
-> Task :app:compileDevunlockedJavaWithJavac
 > Task :app:compileReleaseJavaWithJavac
 > Task :app:mergeReleaseGeneratedProguardFiles
 > Task :app:processReleaseJavaRes
+> Task :app:compileDevunlockedJavaWithJavac
 > Task :app:mergeDevunlockedGeneratedProguardFiles
 > Task :app:processDevunlockedJavaRes
 > Task :app:mergeReleaseJavaResource
-> Task :app:expandDevunlockedArtProfileWildcards
-> Task :app:mergeDevunlockedJavaResource
 > Task :app:expandReleaseArtProfileWildcards
+> Task :app:mergeDevunlockedJavaResource
+> Task :app:expandDevunlockedArtProfileWildcards
 > Task :app:minifyReleaseWithR8
 > Task :app:buildReleasePreBundle
 > Task :app:convertShrunkResourcesToBinaryRelease
@@ -214,13 +214,13 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:createReleaseBundleListingFileRedirect
 > Task :app:bundleRelease
 > Task :app:minifyDevunlockedWithR8
-> Task :app:compileDevunlockedArtProfile
 > Task :app:convertShrunkResourcesToBinaryDevunlocked
+> Task :app:compileDevunlockedArtProfile
 > Task :app:optimizeDevunlockedResources
 > Task :app:packageDevunlocked
 > Task :app:createDevunlockedApkListingFileRedirect
 > Task :app:assembleDevunlocked
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1796100597725.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1796102815404.json
 
-BUILD SUCCESSFUL in 2m 49s
+BUILD SUCCESSFUL in 4m 42s
 138 actionable tasks: 118 executed, 20 up-to-date
