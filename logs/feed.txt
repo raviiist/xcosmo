@@ -1,16 +1,17 @@
-run: https://github.com/raviiist/xcosmo/actions/runs/46689781285
-time: Tue Dec  1 16:20:29 UTC 2026
+run: https://github.com/raviiist/xcosmo/actions/runs/46911808393
+time: Wed Dec  2 15:13:29 UTC 2026
 status: success
 {
- "generated": "2026-12-01T16:19:41.297159+00:00",
- "errors": [],
+ "generated": "2026-12-02T15:12:54.743932+00:00",
+ "errors": [
+  "jpl-cad: HTTP 500 b'{\"message\":\"unexpected error: please notify the webmaster\",\"code\":\"500\",\"moreInfo\":\"https://ssd-api.jpl.nasa.gov/doc/cad.html\"}\\n'",
+  "jpl-sentry: HTTP 500 b'{\"code\":\"500\",\"message\":\"unexpected error: please notify the webmaster\",\"moreInfo\":\"https://ssd-api.jpl.nasa.gov/doc/sentry.html\"}\\n'",
+  "jpl-fireball: HTTP 500 b'{\"moreInfo\":\"https://ssd-api.jpl.nasa.gov/doc/fireball.html\",\"code\":\"500\",\"message\":\"unexpected error: please notify the webmaster\"}\\n'",
+  "jpl-comets: HTTP 500 b'{\"message\":\"unexpected error: please notify the webmaster\",\"code\":\"500\"}\\n'"
+ ],
  "notes": [
   "gp mirror: 8/8 groups fresh, 19752 objects",
   "satcat-min: 19752 rows",
-  "jpl-cad: HTTP 200 '{\"signature\":{\"version\":\"1.5\",\"source\":\"NASA/JPL SBDB Close Approach Data API\"},\"count\":61,\"fields\":[\"des\",\"orbit_id\",\"jd\",\"cd\",\"dist\",\"dist_min\",\"dist_max\",\"v_'",
-  "jpl-sentry: HTTP 200 '{\"count\":\"2263\",\"data\":[{\"last_obs\":\"2013-01-12\",\"id\":\"bK11T00O\",\"diameter\":\"0.018\",\"des\":\"2011 TO\",\"ip\":\"2.952e-06\",\"range\":\"2064-2064\",\"last_obs_jd\":\"2456304.'",
-  "jpl-fireball: HTTP 200 '{\"signature\":{\"version\":\"1.2\",\"source\":\"NASA/JPL Fireball Data API\"},\"count\":\"25\",\"fields\":[\"date\",\"energy\",\"impact-e\",\"lat\",\"lat-dir\",\"lon\",\"lon-dir\",\"alt\",\"ve'",
-  "jpl-comets: HTTP 200 '{\"signature\":{\"source\":\"NASA/JPL SBDB (Small-Body DataBase) Query API\",\"version\":\"1.0\"},\"fields\":[\"full_name\",\"q\",\"e\",\"tp\",\"M1\"],\"data\":[[\"    1P/Halley\",\"0.575'",
   "SOCRATES ok: https://celestrak.org/SOCRATES/table-socrates.php?CATNR={id}&ORDER=MAXPROB&MAX=50",
   "explainers kept from the last full run"
  ]
