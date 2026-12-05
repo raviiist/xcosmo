@@ -1,16 +1,16 @@
-run: https://github.com/raviiist/xcosmo/actions/runs/47518920913
-time: Sat Dec  5 12:19:07 UTC 2026
+run: https://github.com/raviiist/xcosmo/actions/runs/47567116691
+time: Sat Dec  5 20:44:40 UTC 2026
 status: success
 {
- "generated": "2026-12-05T12:18:22.988609+00:00",
+ "generated": "2026-12-05T20:44:02.903584+00:00",
  "errors": [],
  "notes": [
-  "gp mirror: 8/8 groups fresh, 19757 objects",
-  "satcat-min: 19757 rows",
+  "gp mirror: 8/8 groups fresh, 19759 objects",
+  "satcat-min: 19759 rows",
   "jpl-cad: HTTP 200 '{\"signature\":{\"source\":\"NASA/JPL SBDB Close Approach Data API\",\"version\":\"1.5\"},\"count\":62,\"fields\":[\"des\",\"orbit_id\",\"jd\",\"cd\",\"dist\",\"dist_min\",\"dist_max\",\"v_'",
-  "jpl-sentry: HTTP 200 '{\"count\":\"2266\",\"data\":[{\"diameter\":\"0.018\",\"last_obs\":\"2013-01-12\",\"v_inf\":\"8.55\",\"n_imp\":1,\"ts_max\":\"0\",\"last_obs_jd\":\"2456304.5\",\"ip\":\"2.952e-06\",\"h\":\"26.32\"'",
-  "jpl-fireball: HTTP 200 '{\"signature\":{\"source\":\"NASA/JPL Fireball Data API\",\"version\":\"1.2\"},\"count\":\"25\",\"fields\":[\"date\",\"energy\",\"impact-e\",\"lat\",\"lat-dir\",\"lon\",\"lon-dir\",\"alt\",\"ve'",
-  "jpl-comets: HTTP 200 '{\"signature\":{\"source\":\"NASA/JPL SBDB (Small-Body DataBase) Query API\",\"version\":\"1.0\"},\"fields\":[\"full_name\",\"q\",\"e\",\"tp\",\"M1\"],\"data\":[[\"    1P/Halley\",\"0.575'",
+  "jpl-sentry: HTTP 200 '{\"data\":[{\"last_obs\":\"2013-01-12\",\"range\":\"2064-2064\",\"fullname\":\"(2011 TO)\",\"ps_max\":\"-6.15\",\"last_obs_jd\":\"2456304.5\",\"h\":\"26.32\",\"ip\":\"2.952e-06\",\"id\":\"bK11T'",
+  "jpl-fireball: HTTP 200 '{\"signature\":{\"version\":\"1.2\",\"source\":\"NASA/JPL Fireball Data API\"},\"count\":\"25\",\"fields\":[\"date\",\"energy\",\"impact-e\",\"lat\",\"lat-dir\",\"lon\",\"lon-dir\",\"alt\",\"ve'",
+  "jpl-comets: HTTP 200 '{\"signature\":{\"version\":\"1.0\",\"source\":\"NASA/JPL SBDB (Small-Body DataBase) Query API\"},\"fields\":[\"full_name\",\"q\",\"e\",\"tp\",\"M1\"],\"data\":[[\"    1P/Halley\",\"0.575'",
   "SOCRATES ok: https://celestrak.org/SOCRATES/table-socrates.php?CATNR={id}&ORDER=MAXPROB&MAX=50",
   "explainers kept from the last full run"
  ]
