@@ -1,19 +1,18 @@
-run: https://github.com/raviiist/xcosmo/actions/runs/47595406378
-time: Sun Dec  6 01:54:28 UTC 2026
+run: https://github.com/raviiist/xcosmo/actions/runs/47598443068
+time: Sun Dec  6 02:29:46 UTC 2026
 status: success
 {
- "generated": "2026-12-06T01:53:47.663771+00:00",
+ "generated": "2026-12-06T02:29:08.576693+00:00",
  "errors": [],
  "notes": [
   "gp mirror: 8/8 groups fresh, 19758 objects",
   "satcat-min: 19758 rows",
   "jpl-cad: HTTP 200 '{\"signature\":{\"source\":\"NASA/JPL SBDB Close Approach Data API\",\"version\":\"1.5\"},\"count\":61,\"fields\":[\"des\",\"orbit_id\",\"jd\",\"cd\",\"dist\",\"dist_min\",\"dist_max\",\"v_'",
-  "jpl-sentry: HTTP 200 '{\"signature\":{\"version\":\"2.0\",\"source\":\"NASA/JPL Sentry Data API\"},\"data\":[{\"ps_max\":\"-6.15\",\"ps_cum\":\"-6.15\",\"ip\":\"2.952e-06\",\"diameter\":\"0.018\",\"id\":\"bK11T00O'",
-  "jpl-fireball: HTTP 200 '{\"signature\":{\"source\":\"NASA/JPL Fireball Data API\",\"version\":\"1.2\"},\"count\":\"25\",\"fields\":[\"date\",\"energy\",\"impact-e\",\"lat\",\"lat-dir\",\"lon\",\"lon-dir\",\"alt\",\"ve'",
-  "jpl-comets: HTTP 200 '{\"signature\":{\"source\":\"NASA/JPL SBDB (Small-Body DataBase) Query API\",\"version\":\"1.0\"},\"fields\":[\"full_name\",\"q\",\"e\",\"tp\",\"M1\"],\"data\":[[\"    1P/Halley\",\"0.575'",
+  "jpl-sentry: HTTP 200 '{\"count\":\"2266\",\"data\":[{\"ps_cum\":\"-6.15\",\"fullname\":\"(2011 TO)\",\"id\":\"bK11T00O\",\"ip\":\"2.952e-06\",\"range\":\"2064-2064\",\"v_inf\":\"8.55\",\"h\":\"26.32\",\"n_imp\":1,\"ps_m'",
+  "jpl-fireball: HTTP 200 '{\"signature\":{\"version\":\"1.2\",\"source\":\"NASA/JPL Fireball Data API\"},\"count\":\"25\",\"fields\":[\"date\",\"energy\",\"impact-e\",\"lat\",\"lat-dir\",\"lon\",\"lon-dir\",\"alt\",\"ve'",
+  "jpl-comets: HTTP 200 '{\"signature\":{\"version\":\"1.0\",\"source\":\"NASA/JPL SBDB (Small-Body DataBase) Query API\"},\"fields\":[\"full_name\",\"q\",\"e\",\"tp\",\"M1\"],\"data\":[[\"    1P/Halley\",\"0.575'",
   "SOCRATES ok: https://celestrak.org/SOCRATES/table-socrates.php?CATNR={id}&ORDER=MAXPROB&MAX=50",
-  "Gemini models to try: gemini-3.8-flash, gemini-3.7-flash, gemini-3.6-flash",
-  "explainers: 17 items (0 new)"
+  "explainers kept from the last full run"
  ]
 }
  0 s:C=US, ST=California, O=Jet Propulsion Laboratory, CN=ssd-api.jpl.nasa.gov
