@@ -1,15 +1,15 @@
-run: https://github.com/raviiist/xcosmo/actions/runs/47648281988
-time: Sun Dec  6 12:16:56 UTC 2026
+run: https://github.com/raviiist/xcosmo/actions/runs/47699605544
+time: Sun Dec  6 20:46:23 UTC 2026
 status: success
 {
- "generated": "2026-12-06T12:16:17.938589+00:00",
+ "generated": "2026-12-06T20:45:37.299183+00:00",
  "errors": [],
  "notes": [
   "gp mirror: 8/8 groups fresh, 19755 objects",
   "satcat-min: 19755 rows",
-  "jpl-cad: HTTP 200 '{\"signature\":{\"source\":\"NASA/JPL SBDB Close Approach Data API\",\"version\":\"1.5\"},\"count\":62,\"fields\":[\"des\",\"orbit_id\",\"jd\",\"cd\",\"dist\",\"dist_min\",\"dist_max\",\"v_'",
-  "jpl-sentry: HTTP 200 '{\"count\":\"2266\",\"signature\":{\"version\":\"2.0\",\"source\":\"NASA/JPL Sentry Data API\"},\"data\":[{\"last_obs\":\"2013-01-12\",\"range\":\"2064-2064\",\"des\":\"2011 TO\",\"last_obs'",
-  "jpl-fireball: HTTP 200 '{\"signature\":{\"source\":\"NASA/JPL Fireball Data API\",\"version\":\"1.2\"},\"count\":\"25\",\"fields\":[\"date\",\"energy\",\"impact-e\",\"lat\",\"lat-dir\",\"lon\",\"lon-dir\",\"alt\",\"ve'",
+  "jpl-cad: HTTP 200 '{\"signature\":{\"source\":\"NASA/JPL SBDB Close Approach Data API\",\"version\":\"1.5\"},\"count\":63,\"fields\":[\"des\",\"orbit_id\",\"jd\",\"cd\",\"dist\",\"dist_min\",\"dist_max\",\"v_'",
+  "jpl-sentry: HTTP 200 '{\"data\":[{\"id\":\"bK11T00O\",\"n_imp\":1,\"v_inf\":\"8.55\",\"h\":\"26.32\",\"ps_cum\":\"-6.15\",\"last_obs_jd\":\"2456304.5\",\"ps_max\":\"-6.15\",\"ip\":\"2.952e-06\",\"diameter\":\"0.018\",\"'",
+  "jpl-fireball: HTTP 200 '{\"signature\":{\"version\":\"1.2\",\"source\":\"NASA/JPL Fireball Data API\"},\"count\":\"25\",\"fields\":[\"date\",\"energy\",\"impact-e\",\"lat\",\"lat-dir\",\"lon\",\"lon-dir\",\"alt\",\"ve'",
   "jpl-comets: HTTP 200 '{\"signature\":{\"source\":\"NASA/JPL SBDB (Small-Body DataBase) Query API\",\"version\":\"1.0\"},\"fields\":[\"full_name\",\"q\",\"e\",\"tp\",\"M1\"],\"data\":[[\"    1P/Halley\",\"0.575'",
   "SOCRATES ok: https://celestrak.org/SOCRATES/table-socrates.php?CATNR={id}&ORDER=MAXPROB&MAX=50",
   "explainers kept from the last full run"
