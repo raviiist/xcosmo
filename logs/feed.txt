@@ -1,18 +1,19 @@
-run: https://github.com/raviiist/xcosmo/actions/runs/48920465738
-time: Sat Dec 12 02:39:54 UTC 2026
+run: https://github.com/raviiist/xcosmo/actions/runs/48964857579
+time: Sat Dec 12 10:46:48 UTC 2026
 status: success
 {
- "generated": "2026-12-12T02:39:18.515969+00:00",
+ "generated": "2026-12-12T10:45:35.657718+00:00",
  "errors": [],
  "notes": [
-  "gp mirror: 8/8 groups fresh, 19779 objects",
-  "satcat-min: 19779 rows",
+  "gp mirror: 8/8 groups fresh, 19783 objects",
+  "satcat-min: 19783 rows",
   "jpl-cad: HTTP 200 '{\"signature\":{\"version\":\"1.5\",\"source\":\"NASA/JPL SBDB Close Approach Data API\"},\"count\":77,\"fields\":[\"des\",\"orbit_id\",\"jd\",\"cd\",\"dist\",\"dist_min\",\"dist_max\",\"v_'",
-  "jpl-sentry: HTTP 200 '{\"data\":[{\"last_obs_jd\":\"2456304.5\",\"n_imp\":1,\"id\":\"bK11T00O\",\"range\":\"2064-2064\",\"ps_max\":\"-6.15\",\"des\":\"2011 TO\",\"h\":\"26.32\",\"ip\":\"2.952e-06\",\"v_inf\":\"8.55\",\"'",
-  "jpl-fireball: HTTP 200 '{\"signature\":{\"source\":\"NASA/JPL Fireball Data API\",\"version\":\"1.2\"},\"count\":\"25\",\"fields\":[\"date\",\"energy\",\"impact-e\",\"lat\",\"lat-dir\",\"lon\",\"lon-dir\",\"alt\",\"ve'",
+  "jpl-sentry: HTTP 200 '{\"signature\":{\"source\":\"NASA/JPL Sentry Data API\",\"version\":\"2.0\"},\"count\":\"2271\",\"data\":[{\"last_obs\":\"2013-01-12\",\"fullname\":\"(2011 TO)\",\"ps_cum\":\"-6.15\",\"last'",
+  "jpl-fireball: HTTP 200 '{\"signature\":{\"version\":\"1.2\",\"source\":\"NASA/JPL Fireball Data API\"},\"count\":\"25\",\"fields\":[\"date\",\"energy\",\"impact-e\",\"lat\",\"lat-dir\",\"lon\",\"lon-dir\",\"alt\",\"ve'",
   "jpl-comets: HTTP 200 '{\"signature\":{\"source\":\"NASA/JPL SBDB (Small-Body DataBase) Query API\",\"version\":\"1.0\"},\"fields\":[\"full_name\",\"q\",\"e\",\"tp\",\"M1\"],\"data\":[[\"    1P/Halley\",\"0.575'",
   "SOCRATES ok: https://celestrak.org/SOCRATES/table-socrates.php?CATNR={id}&ORDER=MAXPROB&MAX=50",
-  "explainers kept from the last full run"
+  "Gemini models to try: gemini-3.8-flash, gemini-3.7-flash, gemini-3.6-flash",
+  "explainers: 23 items (2 new)"
  ]
 }
  0 s:C=US, ST=California, O=Jet Propulsion Laboratory, CN=ssd-api.jpl.nasa.gov
