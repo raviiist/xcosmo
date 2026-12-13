@@ -1,19 +1,18 @@
-run: https://github.com/raviiist/xcosmo/actions/runs/49089550874
-time: Sun Dec 13 08:55:12 UTC 2026
+run: https://github.com/raviiist/xcosmo/actions/runs/49091218308
+time: Sun Dec 13 09:12:15 UTC 2026
 status: success
 {
- "generated": "2026-12-13T08:53:37.866651+00:00",
+ "generated": "2026-12-13T09:11:35.418595+00:00",
  "errors": [],
  "notes": [
   "gp mirror: 8/8 groups fresh, 19782 objects",
   "satcat-min: 19782 rows",
   "jpl-cad: HTTP 200 '{\"signature\":{\"version\":\"1.5\",\"source\":\"NASA/JPL SBDB Close Approach Data API\"},\"count\":73,\"fields\":[\"des\",\"orbit_id\",\"jd\",\"cd\",\"dist\",\"dist_min\",\"dist_max\",\"v_'",
-  "jpl-sentry: HTTP 200 '{\"signature\":{\"source\":\"NASA/JPL Sentry Data API\",\"version\":\"2.0\"},\"data\":[{\"h\":\"26.32\",\"last_obs_jd\":\"2456304.5\",\"fullname\":\"(2011 TO)\",\"n_imp\":1,\"des\":\"2011 T'",
+  "jpl-sentry: HTTP 200 '{\"data\":[{\"last_obs\":\"2013-01-12\",\"v_inf\":\"8.55\",\"des\":\"2011 TO\",\"id\":\"bK11T00O\",\"ps_cum\":\"-6.15\",\"ps_max\":\"-6.15\",\"ip\":\"2.952e-06\",\"h\":\"26.32\",\"fullname\":\"(201'",
   "jpl-fireball: HTTP 200 '{\"signature\":{\"version\":\"1.2\",\"source\":\"NASA/JPL Fireball Data API\"},\"count\":\"25\",\"fields\":[\"date\",\"energy\",\"impact-e\",\"lat\",\"lat-dir\",\"lon\",\"lon-dir\",\"alt\",\"ve'",
-  "jpl-comets: HTTP 200 '{\"signature\":{\"version\":\"1.0\",\"source\":\"NASA/JPL SBDB (Small-Body DataBase) Query API\"},\"fields\":[\"full_name\",\"q\",\"e\",\"tp\",\"M1\"],\"data\":[[\"    1P/Halley\",\"0.575'",
+  "jpl-comets: HTTP 200 '{\"signature\":{\"source\":\"NASA/JPL SBDB (Small-Body DataBase) Query API\",\"version\":\"1.0\"},\"fields\":[\"full_name\",\"q\",\"e\",\"tp\",\"M1\"],\"data\":[[\"    1P/Halley\",\"0.575'",
   "SOCRATES ok: https://celestrak.org/SOCRATES/table-socrates.php?CATNR={id}&ORDER=MAXPROB&MAX=50",
-  "Gemini models to try: gemini-3.8-flash, gemini-3.7-flash, gemini-3.6-flash",
-  "explainers: 23 items (1 new)"
+  "explainers kept from the last full run"
  ]
 }
  0 s:C=US, ST=California, O=Jet Propulsion Laboratory, CN=ssd-api.jpl.nasa.gov
