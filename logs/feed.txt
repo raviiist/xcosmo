@@ -1,20 +1,18 @@
-run: https://github.com/raviiist/xcosmo/actions/runs/49952106010
-time: Thu Dec 17 01:39:57 UTC 2026
+run: https://github.com/raviiist/xcosmo/actions/runs/49954080292
+time: Thu Dec 17 01:51:04 UTC 2026
 status: success
 {
- "generated": "2026-12-17T01:36:55.174487+00:00",
+ "generated": "2026-12-17T01:50:17.827618+00:00",
  "errors": [],
  "notes": [
   "gp mirror: 8/8 groups fresh, 19783 objects",
   "satcat-min: 19783 rows",
-  "jpl-cad: HTTP 200 '{\"signature\":{\"source\":\"NASA/JPL SBDB Close Approach Data API\",\"version\":\"1.5\"},\"count\":77,\"fields\":[\"des\",\"orbit_id\",\"jd\",\"cd\",\"dist\",\"dist_min\",\"dist_max\",\"v_'",
-  "jpl-sentry: HTTP 200 '{\"count\":\"2279\",\"signature\":{\"source\":\"NASA/JPL Sentry Data API\",\"version\":\"2.0\"},\"data\":[{\"ps_cum\":\"-6.15\",\"diameter\":\"0.018\",\"range\":\"2064-2064\",\"h\":\"26.32\",\"'",
-  "jpl-fireball: HTTP 200 '{\"signature\":{\"version\":\"1.2\",\"source\":\"NASA/JPL Fireball Data API\"},\"count\":\"25\",\"fields\":[\"date\",\"energy\",\"impact-e\",\"lat\",\"lat-dir\",\"lon\",\"lon-dir\",\"alt\",\"ve'",
-  "jpl-comets: HTTP 200 '{\"signature\":{\"source\":\"NASA/JPL SBDB (Small-Body DataBase) Query API\",\"version\":\"1.0\"},\"fields\":[\"full_name\",\"q\",\"e\",\"tp\",\"M1\"],\"data\":[[\"    1P/Halley\",\"0.575'",
+  "jpl-cad: HTTP 200 '{\"signature\":{\"version\":\"1.5\",\"source\":\"NASA/JPL SBDB Close Approach Data API\"},\"count\":77,\"fields\":[\"des\",\"orbit_id\",\"jd\",\"cd\",\"dist\",\"dist_min\",\"dist_max\",\"v_'",
+  "jpl-sentry: HTTP 200 '{\"count\":\"2279\",\"signature\":{\"version\":\"2.0\",\"source\":\"NASA/JPL Sentry Data API\"},\"data\":[{\"ip\":\"2.952e-06\",\"last_obs\":\"2013-01-12\",\"h\":\"26.32\",\"ts_max\":\"0\",\"n_'",
+  "jpl-fireball: HTTP 200 '{\"signature\":{\"source\":\"NASA/JPL Fireball Data API\",\"version\":\"1.2\"},\"count\":\"25\",\"fields\":[\"date\",\"energy\",\"impact-e\",\"lat\",\"lat-dir\",\"lon\",\"lon-dir\",\"alt\",\"ve'",
+  "jpl-comets: HTTP 200 '{\"signature\":{\"version\":\"1.0\",\"source\":\"NASA/JPL SBDB (Small-Body DataBase) Query API\"},\"fields\":[\"full_name\",\"q\",\"e\",\"tp\",\"M1\"],\"data\":[[\"    1P/Halley\",\"0.575'",
   "SOCRATES ok: https://celestrak.org/SOCRATES/table-socrates.php?CATNR={id}&ORDER=MAXPROB&MAX=50",
-  "Gemini models to try: gemini-3.8-flash, gemini-3.7-flash, gemini-3.6-flash",
-  "Gemini gemini-3.8-flash: HTTP 503 b'{\\n  \"error\": {\\n    \"code\": 503,\\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\\n    \"status\": \"UNAVAILABLE\"\\n  }\\n}\\n'",
-  "explainers: 35 items (2 new)"
+  "explainers kept from the last full run"
  ]
 }
  0 s:C=US, ST=California, O=Jet Propulsion Laboratory, CN=ssd-api.jpl.nasa.gov
