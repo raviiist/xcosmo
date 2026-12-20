@@ -1,16 +1,16 @@
-run: https://github.com/raviiist/xcosmo/actions/runs/50585670886
-time: Sun Dec 20 05:24:17 UTC 2026
+run: https://github.com/raviiist/xcosmo/actions/runs/50626502938
+time: Sun Dec 20 12:42:37 UTC 2026
 status: success
 {
- "generated": "2026-12-20T05:23:41.915313+00:00",
+ "generated": "2026-12-20T12:41:36.388548+00:00",
  "errors": [],
  "notes": [
   "gp mirror: 8/8 groups fresh, 19779 objects",
   "satcat-min: 19779 rows",
-  "jpl-cad: HTTP 200 '{\"signature\":{\"source\":\"NASA/JPL SBDB Close Approach Data API\",\"version\":\"1.5\"},\"count\":73,\"fields\":[\"des\",\"orbit_id\",\"jd\",\"cd\",\"dist\",\"dist_min\",\"dist_max\",\"v_'",
-  "jpl-sentry: HTTP 200 '{\"data\":[{\"ps_cum\":\"-6.15\",\"range\":\"2064-2064\",\"fullname\":\"(2011 TO)\",\"des\":\"2011 TO\",\"ip\":\"2.952e-06\",\"last_obs\":\"2013-01-12\",\"h\":\"26.32\",\"ps_max\":\"-6.15\",\"id\"'",
-  "jpl-fireball: HTTP 200 '{\"signature\":{\"source\":\"NASA/JPL Fireball Data API\",\"version\":\"1.2\"},\"count\":\"25\",\"fields\":[\"date\",\"energy\",\"impact-e\",\"lat\",\"lat-dir\",\"lon\",\"lon-dir\",\"alt\",\"ve'",
-  "jpl-comets: HTTP 200 '{\"signature\":{\"source\":\"NASA/JPL SBDB (Small-Body DataBase) Query API\",\"version\":\"1.0\"},\"fields\":[\"full_name\",\"q\",\"e\",\"tp\",\"M1\"],\"data\":[[\"    1P/Halley\",\"0.575'",
+  "jpl-cad: HTTP 200 '{\"signature\":{\"version\":\"1.5\",\"source\":\"NASA/JPL SBDB Close Approach Data API\"},\"count\":75,\"fields\":[\"des\",\"orbit_id\",\"jd\",\"cd\",\"dist\",\"dist_min\",\"dist_max\",\"v_'",
+  "jpl-sentry: HTTP 200 '{\"data\":[{\"ip\":\"2.952e-06\",\"range\":\"2064-2064\",\"ts_max\":\"0\",\"n_imp\":1,\"ps_max\":\"-6.15\",\"ps_cum\":\"-6.15\",\"last_obs\":\"2013-01-12\",\"diameter\":\"0.018\",\"des\":\"2011 T'",
+  "jpl-fireball: HTTP 200 '{\"signature\":{\"version\":\"1.2\",\"source\":\"NASA/JPL Fireball Data API\"},\"count\":\"25\",\"fields\":[\"date\",\"energy\",\"impact-e\",\"lat\",\"lat-dir\",\"lon\",\"lon-dir\",\"alt\",\"ve'",
+  "jpl-comets: HTTP 200 '{\"signature\":{\"version\":\"1.0\",\"source\":\"NASA/JPL SBDB (Small-Body DataBase) Query API\"},\"fields\":[\"full_name\",\"q\",\"e\",\"tp\",\"M1\"],\"data\":[[\"    1P/Halley\",\"0.575'",
   "SOCRATES ok: https://celestrak.org/SOCRATES/table-socrates.php?CATNR={id}&ORDER=MAXPROB&MAX=50",
   "explainers kept from the last full run"
  ]
