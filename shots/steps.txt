@@ -1,4 +1,5 @@
 == 1. first run
+== dismissed system ANR dialog
 == shot 01-language
 == tap 'English' at 172 961
 == shot 02-welcome
@@ -36,12 +37,12 @@
 == shot 33-sat-profile
 == shot 34-sat-profile-2
 == shot 35-sat-profile-3
-== tap 'Export' at 870 212
+== tap 'Export' at 870 202
 == shot 38-export-dialog
 == tap 'SAVE TO PHONE' at 540 1276
 == shot 39-export-saved
 total 124
--rwxrwx--- 1 u0_a177 media_rw 120929 2026-12-23 17:46 XCosmo-ISS_ZARYA-20261223-1746.xlsx
+-rwxrwx--- 1 u0_a181 media_rw 120875 2026-12-23 18:18 XCosmo-ISS_ZARYA-20261223-1818.xlsx
 == NOT FOUND: 'PASS SCHEDULE OVER GROUND STATIONS'
 == shot 36-stations
 == shot 37-stations-2
@@ -93,7 +94,7 @@ total 124
 == shot 92-hpop-result
 == shot 93-hpop-result-2
 == shot 94-hpop-passes
-== tap 'SHOW ORBIT ON 3-D GLOBE' at 283 1689
+== tap 'SHOW ORBIT ON 3-D GLOBE' at 283 1706
 == shot 95-hpop-globe
 == NOT FOUND: 'Hide catalogue'
 == shot 96-hpop-globe-only
