@@ -92,7 +92,8 @@ scroll_down; shot 66-health-4
 adb shell input keyevent KEYCODE_BACK; sleep 1
 adb shell input keyevent KEYCODE_BACK; sleep 1
 log "6b. Play Billing library fault (imitated): the app must survive and queue a report"
-adb shell am start -n $PKG/.ui.MainActivity --ez xc_test_billing_glitch true --ez xc_test_noglobe true >/dev/null; sleep 6
+adb shell am force-stop $PKG; sleep 1
+adb shell am start -W -n $PKG/.ui.MainActivity --ez xc_test_billing_glitch true --ez xc_test_noglobe true >/dev/null; sleep 8
 if adb shell pidof $PKG >/dev/null; then log "billing glitch: app still running (OK)"; else log "billing glitch: APP DIED"; fi
 tap "ORBIT"; sleep 2; tap "Settings"; sleep 2
 for i in 1 2 3 4 5 6 7 8; do scroll_down; done

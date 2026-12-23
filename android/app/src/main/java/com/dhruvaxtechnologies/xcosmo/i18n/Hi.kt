@@ -510,7 +510,7 @@ health_bad=%1 हिस्से काम नहीं कर रहे
 health_intro=XCosmo के लिए ज़रूरी हर हिस्सा: इस फ़ोन पर रखा डेटा, GitHub पर XCosmo फ़ीड, और बाहरी डेटा स्रोत। हरा = ठीक, पीला = धीमा या पुराना, लाल = काम नहीं कर रहा।
 check_now=अभी जाँचें
 health_phone=इस फ़ोन पर
-health_server=XCosmo फ़ीड (GitHub, हर कुछ घंटों में ताज़ा)
+health_server=XCosmo फ़ीड (GitHub)
 health_mirror=CelesTrak मिरर
 health_satcat=कैटलॉग जानकारी (SATCAT)
 health_explainers=AI व्याख्याएँ

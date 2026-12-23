@@ -516,7 +516,7 @@ health_bad=%1 part(s) not working
 health_intro=Every part XCosmo needs: what is on this phone, the XCosmo feed on GitHub, and the outside data providers. Green = fine, amber = slow or old, red = not working.
 check_now=Check now
 health_phone=On this phone
-health_server=XCosmo feed (GitHub, refreshed every few hours)
+health_server=XCosmo feed (GitHub)
 health_mirror=CelesTrak mirror
 health_satcat=Catalogue facts (SATCAT)
 health_explainers=AI explainers
