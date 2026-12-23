@@ -41,7 +41,7 @@
 == tap 'SAVE TO PHONE' at 540 1276
 == shot 39-export-saved
 total 124
--rwxrwx--- 1 u0_a174 media_rw 121192 2026-12-01 06:36 XCosmo-ISS_ZARYA-20261201-0636.xlsx
+-rwxrwx--- 1 u0_a177 media_rw 120929 2026-12-23 17:46 XCosmo-ISS_ZARYA-20261223-1746.xlsx
 == NOT FOUND: 'PASS SCHEDULE OVER GROUND STATIONS'
 == shot 36-stations
 == shot 37-stations-2
@@ -60,16 +60,27 @@ total 124
 == tap 'ORBIT' at 108 2272
 == tap 'Settings' at 980 218
 == shot 60-settings
-== tap 'XCosmo 1.' at 399 2189
-== tap 'XCosmo 1.' at 399 2189
-== tap 'XCosmo 1.' at 399 2189
-== tap 'XCosmo 1.' at 399 2189
-== tap 'XCosmo 1.' at 399 2189
-== tap 'XCosmo 1.' at 399 2189
-== tap 'XCosmo 1.' at 399 2189
+== tap 'XCosmo 1.' at 417 2189
+== tap 'XCosmo 1.' at 417 2189
+== tap 'XCosmo 1.' at 417 2189
+== tap 'XCosmo 1.' at 417 2189
+== tap 'XCosmo 1.' at 417 2189
+== tap 'XCosmo 1.' at 417 2189
+== tap 'XCosmo 1.' at 417 2189
 == shot 61-signature
 == shot 61-settings-2
 == shot 62-settings-3
+== tap 'System health' at 207 1819
+== shot 63-health
+== shot 64-health-2
+== shot 65-health-3
+== shot 66-health-4
+== 6b. Play Billing library fault (imitated): the app must survive and queue a report
+== billing glitch: app still running (OK)
+== tap 'ORBIT' at 108 2293
+== tap 'Settings' at 980 218
+== tap 'System health' at 207 1819
+== shot 67-health-after-glitch
 == 7. globe (WebGL on the emulator's software GPU — slow, just a look)
 == shot 80-globe-live
 == 7b. HPOP — orbit from state vector (ISS example), then on the live globe
@@ -82,7 +93,7 @@ total 124
 == shot 92-hpop-result
 == shot 93-hpop-result-2
 == shot 94-hpop-passes
-== tap 'SHOW ORBIT ON 3-D GLOBE' at 283 1740
+== tap 'SHOW ORBIT ON 3-D GLOBE' at 283 1689
 == shot 95-hpop-globe
 == NOT FOUND: 'Hide catalogue'
 == shot 96-hpop-globe-only
@@ -94,7 +105,7 @@ total 124
 == tap 'PROCESS & ADD' at 540 1456
 == shot 101-myobj-added
 == shot 102-myobj-list
-== tap 'Pass schedule (all)' at 651 1326
+== tap 'Pass schedule (all)' at 651 1278
 == shot 105-schedule-multi
 == shot 106-schedule-2
 == shot 107-schedule-3
