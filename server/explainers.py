@@ -384,6 +384,9 @@ def main():
             time.sleep(4)
         save("explainers.json", {"generated": status["generated"], "items": items, "facts": {i: f for i, f in todo if i in items}})
         status["notes"].append(f"explainers: {len(items)} items ({len(fresh)} new)")
+    # for the app's System health: when explainers were last refreshed by a full run (carried over by mirror-only runs)
+    status["run"] = "full" if key else "mirror"
+    status["last_full"] = status["generated"] if key else ((load_previous("status.json") or {}).get("last_full") or "")
     save("status.json", status)
     print(json.dumps(status, indent=1))
 

@@ -501,5 +501,6 @@ start_now_hint=Vide = maintenant, ex. 2026-12-01 00:00
 more_in_export=+%1 de plus dans l’export
 locations_bad=Aucune ligne valide — format : nom, latitude, longitude[, altitude m]
 add_many_hint=Un lieu par ligne : nom, latitude, longitude[, altitude en m]. Degrés ; S et O négatifs (ou 12.9°N, 77.6°E).
+crash_text_auto=Désolé — l'app s'est arrêtée la dernière fois. Un rapport technique (sans données personnelles) est envoyé automatiquement au développeur pour corriger le problème.
 """)
 }

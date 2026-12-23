@@ -501,5 +501,6 @@ start_now_hint=Vazio = agora, ex. 2026-12-01 00:00
 more_in_export=+%1 a mais na exportação
 locations_bad=Nenhuma linha válida — use: nome, latitude, longitude[, altitude m]
 add_many_hint=Um local por linha: nome, latitude, longitude[, altitude em m]. Graus; S e W negativos (ou 12.9°N, 77.6°E).
+crash_text_auto=Desculpe — o app parou da última vez. Um relatório técnico (sem dados pessoais) está sendo enviado automaticamente ao desenvolvedor para a correção.
 """)
 }

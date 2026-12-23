@@ -29,6 +29,7 @@ object Graph {
     lateinit var passes: PassService
     lateinit var billing: Billing
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    val isReady: Boolean get() = this::billing.isInitialized
 
     /** Full features: during the 10-day trial or after the one-time purchase. */
     val fullAccess: Boolean get() = billing.unlocked.value || billing.trialActive
@@ -38,7 +39,9 @@ class XCosmoApp : Application() {
     override fun onCreate() {
         super.onCreate()
         Graph.app = this
+        com.dhruvaxtechnologies.xcosmo.report.Reporter.init(this)
         Diagnostics.install(this)
+        Diagnostics.queueOldCrash()
         Graph.prefs = Prefs(this)
         com.dhruvaxtechnologies.xcosmo.data.CustomObjects.init(this)
         Graph.catalog = CatalogRepo(this, Graph.prefs)

@@ -1,0 +1,114 @@
+rules_version = '2';
+
+// GovJob Radar + Exam Pulse (Current Pulse) + XCosmo — Firestore security rules (one Firebase project for all three).
+// Admin Gmail is set below. Paste this whole file into Firebase console > Firestore Database > Rules > Publish.
+//
+// - The nightly server uses a service account and is not limited by these rules.
+// - Phones sign in anonymously and may ONLY create small problem reports.
+// - Only the admin Gmail can read the review queue, errors and status, and approve/reject jobs.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'sherlockadbone@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    match /jobs/{id} {
+      allow read: if isAdmin();
+      // Admin may change only these fields (must match ADMIN_FIELDS in server/govjob/store.py).
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+             'status', 'title', 'last_date', 'total_vacancies', 'sector', 'level', 'state', 'kind',
+             'summary', 'review_note', 'reviewed_at', 'admin_updated_at', 'admin_locked',
+             'extended', 'extension_history', 'pending_extension', 'review_reasons', 'extension_checks'])
+        && request.resource.data.status in ['live', 'pending_review', 'rejected', 'closed',
+                                            'awaiting_extension_check', 'link_broken'];
+    }
+
+    match /errors/{id} {
+      allow read: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resolved', 'resolved_at', 'resolved_by']);
+      allow delete: if isAdmin();
+    }
+
+    match /app_reports/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['code', 'message', 'severity', 'app_version', 'android',
+                                                 'device', 'created_at', 'job_id', 'uid', 'resolved'])
+        && request.resource.data.code is string && request.resource.data.code.size() <= 40
+        && request.resource.data.message is string && request.resource.data.message.size() <= 4000
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.resolved == false;
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resolved']);
+    }
+
+    match /status/{id} { allow read: if isAdmin(); }
+    match /sources/{id} { allow read: if isAdmin(); }
+    match /config/{id} {
+      allow read: if isAdmin();
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasOnly(['auto_publish', 'review_new_sources', 'new_source_days']);
+    }
+
+
+    // ===================== Current Pulse (collections prefixed cp_) =====================
+    match /cp_review/{id} {
+      allow read: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'decided_at'])
+        && request.resource.data.status in ['pending', 'approved', 'rejected'];
+    }
+    match /cp_overrides/{id} {
+      allow read, delete: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['hidden', 'day', 'what', 'at', 'edits']);
+    }
+    match /cp_errors/{id} {
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resolved', 'resolved_at', 'resolved_by']);
+    }
+    match /cp_reports/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['code', 'message', 'severity', 'app_version', 'android',
+                                                 'device', 'created_at', 'ref', 'uid', 'resolved'])
+        && request.resource.data.code is string && request.resource.data.code.size() <= 40
+        && request.resource.data.message is string && request.resource.data.message.size() <= 4000
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.resolved == false;
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resolved']);
+    }
+    match /cp_status/{id} { allow read: if isAdmin(); }
+    match /cp_config/{id} {
+      allow read: if isAdmin();
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasOnly(['auto_publish', 'items_per_day', 'min_items', 'notice_en',
+                                                 'notice_hi', 'min_version_code']);
+    }
+
+    // ===================== XCosmo (collections prefixed xc_) =====================
+    // Phones (anonymous sign-in) may only create small crash / problem reports; only the admin reads them.
+    match /xc_reports/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['code', 'message', 'severity', 'count', 'app_version', 'build',
+                                                 'android', 'device', 'created_at', 'uid', 'resolved'])
+        && request.resource.data.code is string && request.resource.data.code.size() <= 40
+        && request.resource.data.message is string && request.resource.data.message.size() <= 4000
+        && request.resource.data.count is int && request.resource.data.count <= 1000
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.resolved == false;
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resolved']);
+    }
+
+    match /{document=**} { allow read, write: if false; }
+  }
+}

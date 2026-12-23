@@ -72,13 +72,17 @@ Payments profile: your merchant account must be set up (Settings → Payments pr
 | Photo & video permissions | Not used (exports use the system Downloads folder, no storage permission) |
 
 **Data safety form**
-- Does your app collect or share any of the required user data types? → **Yes** (only the city name you type for place search).
+- Does your app collect or share any of the required user data types? → **Yes** (crash reports, and the city name you type for place search).
 - Is all collected data encrypted in transit? → **Yes**.
-- Do you provide a way to request deletion? → **No** (nothing is stored on a server; uninstalling deletes everything).
+- Do you provide a way to request deletion? → **Yes** (by email; reports are anonymous and deleted after the fix or 12 months at most).
 - Data types:
+  - **App info and performance → Crash logs**: Collected ✔ · Shared ✘ · Processed ephemerally ✘ · Optional ✘ (automatic) · Purpose: **App functionality**. Not linked to the user.
+  - **App info and performance → Diagnostics** (app version, Android version, phone model, which part failed): Collected ✔ · Shared ✘ · Optional ✘ · Purpose: **App functionality**.
+  - **Device or other IDs** (Firebase anonymous user ID used only to accept the report): Collected ✔ · Shared ✘ · Optional ✘ · Purpose: **App functionality**.
   - **Location → Approximate location**: Collected ✔ · Shared ✘ · Processed ephemerally ✔ · Optional ✔ · Purpose: **App functionality**. (A typed city name goes to Open-Meteo to find coordinates.)
   - Precise location: **not collected** (GPS is used only on the phone and never leaves it).
-  - Personal info, financial info (purchases are handled by Google Play), health, messages, photos/videos (Sky View camera preview is never stored or sent), audio, files, calendar ("Add to calendar" only opens your calendar app), contacts, app activity, web browsing, app info & performance, device IDs: **not collected**.
+  - Personal info, financial info (purchases are handled by Google Play), health, messages, photos/videos (Sky View camera preview is never stored or sent), audio, files, calendar ("Add to calendar" only opens your calendar app), contacts, app activity, web browsing: **not collected**.
+- Google Firebase is our processor (service provider), not "sharing".
 
 **Permissions** Google will list: `ACCESS_FINE/COARSE_LOCATION` (passes over you), `CAMERA` (optional Sky View), `POST_NOTIFICATIONS` (alerts), `RECEIVE_BOOT_COMPLETED` (re-plan alerts after restart), `INTERNET`, `ACCESS_NETWORK_STATE`, `com.android.vending.BILLING`.
 

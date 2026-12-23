@@ -501,5 +501,32 @@ start_now_hint=खाली = अभी, जैसे 2026-12-01 00:00
 more_in_export=+%1 और निर्यात में
 locations_bad=कोई मान्य पंक्ति नहीं — लिखें: नाम, अक्षांश, देशांतर[, ऊँचाई m]
 add_many_hint=हर पंक्ति में एक स्थान: नाम, अक्षांश, देशांतर[, ऊँचाई m]। डिग्री में, दक्षिण और पश्चिम ऋणात्मक (या 12.9°N, 77.6°E)।
+crash_text_auto=क्षमा करें — पिछली बार ऐप बंद हो गया था। सुधार के लिए एक तकनीकी रिपोर्ट (कोई निजी जानकारी नहीं) अपने-आप डेवलपर को भेजी जा रही है।
+system_health=सिस्टम हेल्थ
+health_checking=जाँच हो रही है…
+health_ok=सभी हिस्से ठीक काम कर रहे हैं
+health_warn=%1 हिस्सों को देखना चाहिए
+health_bad=%1 हिस्से काम नहीं कर रहे
+health_intro=XCosmo के लिए ज़रूरी हर हिस्सा: इस फ़ोन पर रखा डेटा, GitHub पर XCosmo फ़ीड, और बाहरी डेटा स्रोत। हरा = ठीक, पीला = धीमा या पुराना, लाल = काम नहीं कर रहा।
+check_now=अभी जाँचें
+health_phone=इस फ़ोन पर
+health_server=XCosmo फ़ीड (GitHub, हर कुछ घंटों में ताज़ा)
+health_mirror=CelesTrak मिरर
+health_satcat=कैटलॉग जानकारी (SATCAT)
+health_explainers=AI व्याख्याएँ
+health_last_full=आख़िरी पूरा रन (AI के साथ)
+health_server_problems=फ़ीड ने ये समस्याएँ बताईं:
+health_providers=डेटा स्रोत (अभी की जाँच)
+health_providers_note=हर स्रोत को एक छोटा अनुरोध। यहाँ लाल का मतलब आमतौर पर वह साइट कुछ समय के लिए बंद है; XCosmo पहले से मौजूद डेटा इस्तेमाल करता रहता है।
+health_reports=डेवलपर को रिपोर्ट
+health_reports_text=अगर XCosmo क्रैश हो या कोई ज़रूरी हिस्सा फ़ेल हो, तो एक छोटी तकनीकी रिपोर्ट (कोई निजी जानकारी नहीं) पृष्ठभूमि में अपने-आप डेवलपर को भेजी जाती है।
+diag_queued=कतार में है — फ़ोन ऑनलाइन होते ही पृष्ठभूमि में भेज दी जाएगी।
+health_dev=डेवलपर
+health_dev_text=हर फ़ोन से आई रिपोर्ट, समस्या के अनुसार समूह में। केवल डेवलपर का Google खाता इन्हें खोल सकता है।
+health_dev_setup=अभी सेट नहीं है: Firebase में XCosmo रजिस्टर करें और app-config.properties में FIREBASE_APP_ID भरें (firebase/SETUP-XCOSMO.md)।
+dev_sign_in=Google से डेवलपर साइन-इन
+dev_test_report=टेस्ट रिपोर्ट भेजें
+dev_no_reports=कोई खुली रिपोर्ट नहीं। सब शांत है।
+dev_mark_fixed=ठीक हो गया चिह्नित करें
 """)
 }

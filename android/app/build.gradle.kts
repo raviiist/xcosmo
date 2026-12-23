@@ -20,14 +20,20 @@ android {
         applicationId = "com.dhruvaxtechnologies.xcosmo"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.0.1"
 
         buildConfigField("String", "FEED_BASE_URL", cfgStr("FEED_BASE_URL"))
         buildConfigField("String", "PLAY_URL", cfgStr("PLAY_URL"))
         buildConfigField("String", "PRIVACY_URL", cfgStr("PRIVACY_URL"))
         buildConfigField("String", "SUPPORT_EMAIL", cfgStr("SUPPORT_EMAIL"))
         buildConfigField("boolean", "DEV_UNLOCK", "false")
+        buildConfigField("String", "FIREBASE_PROJECT_ID", cfgStr("FIREBASE_PROJECT_ID"))
+        buildConfigField("String", "FIREBASE_APP_ID", cfgStr("FIREBASE_APP_ID"))
+        buildConfigField("String", "FIREBASE_API_KEY", cfgStr("FIREBASE_API_KEY"))
+        buildConfigField("String", "FIREBASE_SENDER_ID", cfgStr("FIREBASE_SENDER_ID"))
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", cfgStr("GOOGLE_WEB_CLIENT_ID"))
+        buildConfigField("String", "ADMIN_EMAIL", cfgStr("ADMIN_EMAIL"))
     }
 
     signingConfigs {
@@ -66,6 +72,9 @@ android {
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
             buildConfigField("boolean", "DEV_UNLOCK", "true")
+            // The developer edition has its own package (.dev), so its own Firebase App ID when set
+            if (!cfg.getProperty("FIREBASE_APP_ID_DEV").isNullOrBlank())
+                buildConfigField("String", "FIREBASE_APP_ID", cfgStr("FIREBASE_APP_ID_DEV"))
             matchingFallbacks += listOf("release")
             if (project.findProperty("xc.storeFile") != null) signingConfig = signingConfigs.getByName("release")
             else signingConfig = signingConfigs.getByName("debug")
@@ -114,7 +123,16 @@ dependencies {
     implementation("androidx.camera:camera-lifecycle:$camerax")
     implementation("androidx.camera:camera-view:$camerax")
 
-    implementation("com.android.billingclient:billing-ktx:8.0.0")
+    implementation("com.android.billingclient:billing-ktx:8.3.0")
+
+    // Crash reports + developer health view (Firebase set up in code, no google-services.json)
+    implementation(platform("com.google.firebase:firebase-bom:34.5.0"))
+    implementation("com.google.firebase:firebase-auth")
+    implementation("com.google.firebase:firebase-firestore")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.2")
+    implementation("androidx.credentials:credentials:1.5.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.5.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
 
     testImplementation("junit:junit:4.13.2")
 }

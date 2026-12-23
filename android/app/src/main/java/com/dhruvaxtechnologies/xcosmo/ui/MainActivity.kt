@@ -89,6 +89,7 @@ sealed class Route {
     data object Sources : Route()
     data object Hpop : Route()
     data object MyObjects : Route()
+    data object Health : Route()
 }
 
 /** App-wide navigation: bottom tabs + a stack of detail screens on top. */
@@ -124,6 +125,15 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         super.onCreate(savedInstanceState)
         if (intent?.getBooleanExtra("xc_test_noglobe", false) == true) com.dhruvaxtechnologies.xcosmo.ui.globe.GlobeHost.disabledForTest = true
+        // UI test only (qa build): imitate the Play Billing library fault on its own thread; the app must keep running
+        if (com.dhruvaxtechnologies.xcosmo.BuildConfig.BUILD_TYPE == "qa" && intent?.getBooleanExtra("xc_test_billing_glitch", false) == true) {
+            Thread({
+                val e = IllegalStateException("This stopwatch is already running.")
+                e.stackTrace = arrayOf(StackTraceElement("com.google.android.gms.internal.play_billing.o", "a", null, 21),
+                    StackTraceElement("w6.p", "onServiceDisconnected", null, 120))
+                throw e
+            }, "PlayBillingLibrary-test").start()
+        }
         handleIntent(intent)
         // Native globe (WebView) BEHIND the Compose UI; Compose draws on top with transparent gaps.
         val root = android.widget.FrameLayout(this)
@@ -195,15 +205,18 @@ fun AppRoot(nav: Nav) {
     }
     var crash by androidx.compose.runtime.remember { mutableStateOf(com.dhruvaxtechnologies.xcosmo.Diagnostics.pendingCrash()) }
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    crash?.let { report ->
+    // The report was already queued for automatic sending when the crash happened; this only tells the user.
+    crash?.let { _ ->
+        androidx.compose.runtime.LaunchedEffect(Unit) { com.dhruvaxtechnologies.xcosmo.report.Reporter.scheduleFlush() }
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { com.dhruvaxtechnologies.xcosmo.Diagnostics.clearCrash(); crash = null },
             containerColor = X.Panel,
             title = { Text(t("crash_title")) },
-            text = { Text(t("crash_text")) },
+            text = { Text(t("crash_text_auto")) },
             confirmButton = { androidx.compose.material3.TextButton(onClick = {
-                shareReport(ctx, report); com.dhruvaxtechnologies.xcosmo.Diagnostics.clearCrash(); crash = null }) { Text(t("send_report")) } },
-            dismissButton = { androidx.compose.material3.TextButton(onClick = { com.dhruvaxtechnologies.xcosmo.Diagnostics.clearCrash(); crash = null }) { Text(t("close")) } },
+                com.dhruvaxtechnologies.xcosmo.Diagnostics.clearCrash(); crash = null }) { Text(t("ok")) } },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = {
+                com.dhruvaxtechnologies.xcosmo.Diagnostics.clearCrash(); crash = null; nav.push(Route.Health) }) { Text(t("details")) } },
         )
     }
     BackHandler(enabled = nav.stack.isNotEmpty() || nav.tab != Tab.ORBIT) {
@@ -246,6 +259,7 @@ fun AppRoot(nav: Nav) {
                         Route.Sources -> SourcesScreen(nav)
                         Route.Hpop -> HpopScreen(nav)
                         Route.MyObjects -> com.dhruvaxtechnologies.xcosmo.ui.screens.MyObjectsScreen(nav)
+                        Route.Health -> com.dhruvaxtechnologies.xcosmo.ui.screens.HealthScreen(nav)
                     }
                 }
             }

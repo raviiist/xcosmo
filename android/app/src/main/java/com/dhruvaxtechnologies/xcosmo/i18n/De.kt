@@ -501,5 +501,6 @@ start_now_hint=Leer = jetzt, z. B. 2026-12-01 00:00
 more_in_export=+%1 weitere im Export
 locations_bad=Keine gültige Zeile — Format: Name, Breite, Länge[, Höhe m]
 add_many_hint=Ein Ort pro Zeile: Name, Breite, Länge[, Höhe in m]. Grad; S und W negativ (oder 12.9°N, 77.6°E).
+crash_text_auto=Entschuldigung — die App wurde beim letzten Mal beendet. Ein technischer Bericht (ohne persönliche Daten) wird automatisch an den Entwickler gesendet, damit der Fehler behoben wird.
 """)
 }

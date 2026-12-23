@@ -85,6 +85,19 @@ for i in 1 2 3 4 5 6 7; do tap "XCosmo 1."; done; shot 61-signature 3
 adb shell input keyevent KEYCODE_BACK; sleep 1
 scroll_down; shot 61-settings-2
 scroll_down; shot 62-settings-3
+tap "System health"; sleep 25; shot 63-health 2
+scroll_down; shot 64-health-2
+scroll_down; shot 65-health-3
+scroll_down; shot 66-health-4
+adb shell input keyevent KEYCODE_BACK; sleep 1
+adb shell input keyevent KEYCODE_BACK; sleep 1
+log "6b. Play Billing library fault (imitated): the app must survive and queue a report"
+adb shell am start -n $PKG/.ui.MainActivity --ez xc_test_billing_glitch true --ez xc_test_noglobe true >/dev/null; sleep 6
+if adb shell pidof $PKG >/dev/null; then log "billing glitch: app still running (OK)"; else log "billing glitch: APP DIED"; fi
+tap "ORBIT"; sleep 2; tap "Settings"; sleep 2
+for i in 1 2 3 4 5 6 7 8; do scroll_down; done
+tap "System health"; sleep 20; shot 67-health-after-glitch 2
+adb shell input keyevent KEYCODE_BACK; sleep 1
 adb shell input keyevent KEYCODE_BACK; sleep 1
 log "7. globe (WebGL on the emulator's software GPU — slow, just a look)"
 adb shell am force-stop $PKG; adb shell am start -W -n $PKG/.ui.MainActivity >/dev/null; sleep 75; shot 80-globe-live 2

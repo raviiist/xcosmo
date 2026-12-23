@@ -507,5 +507,32 @@ start_now_hint=Empty = now, e.g. 2026-12-01 00:00
 more_in_export=+%1 more in the export
 locations_bad=No valid lines — use: name, latitude, longitude[, altitude m]
 add_many_hint=One location per line: name, latitude, longitude[, altitude in m]. Degrees, S and W negative (or 12.9°N, 77.6°E).
+crash_text_auto=Sorry — the app stopped last time. A technical report (no personal data) is being sent to the developer automatically so it can be fixed.
+system_health=System health
+health_checking=Checking…
+health_ok=All systems working
+health_warn=%1 part(s) need a look
+health_bad=%1 part(s) not working
+health_intro=Every part XCosmo needs: what is on this phone, the XCosmo feed on GitHub, and the outside data providers. Green = fine, amber = slow or old, red = not working.
+check_now=Check now
+health_phone=On this phone
+health_server=XCosmo feed (GitHub, refreshed every few hours)
+health_mirror=CelesTrak mirror
+health_satcat=Catalogue facts (SATCAT)
+health_explainers=AI explainers
+health_last_full=Last full run (with AI)
+health_server_problems=Problems the feed reported:
+health_providers=Data providers (live check)
+health_providers_note=One small request to each provider. A red line here usually means that site is down for a while; XCosmo keeps using what it already has.
+health_reports=Reports to the developer
+health_reports_text=If XCosmo crashes or something important fails, a short technical report (no personal data) is sent to the developer automatically in the background.
+diag_queued=Queued — it is sent in the background as soon as the phone is online.
+health_dev=Developer
+health_dev_text=Reports from every phone, grouped by problem. Only the developer's Google account can open them.
+health_dev_setup=Not set up yet: register XCosmo in Firebase and fill FIREBASE_APP_ID in app-config.properties (firebase/SETUP-XCOSMO.md).
+dev_sign_in=Developer sign-in with Google
+dev_test_report=Send a test report
+dev_no_reports=No open reports. Everything is quiet.
+dev_mark_fixed=Mark as fixed
 """)
 }

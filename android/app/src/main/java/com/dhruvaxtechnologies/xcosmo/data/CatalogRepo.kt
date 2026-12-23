@@ -194,6 +194,10 @@ class CatalogRepo(private val ctx: Context, private val prefs: Prefs) {
             anyNew = true
         }
         if (mirrorUsed > 0) Diagnostics.log("catalog: $mirrorUsed groups from mirror")
+        // for System health: where the last downloaded groups came from, and the last attempt
+        if (anyNew) prefs.putString("cat_source", if (mirrorUsed > 0) "mirror" else "celestrak")
+        prefs.putLong("cat_last_try", System.currentTimeMillis())
+        prefs.putString("cat_last_error", failure)
         // Optional: full catalogue from the user's own Space-Track account (max every 8 h).
         if (failure == null && prefs.spaceTrackUser.value.isNotBlank() && prefs.spaceTrackPass.value.isNotBlank()) {
             val age = System.currentTimeMillis() - prefs.getLong("cat_t_spacetrack")

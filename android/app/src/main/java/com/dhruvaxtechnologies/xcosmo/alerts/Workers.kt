@@ -44,6 +44,7 @@ object Workers {
 class RefreshWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
         val p = Graph.prefs
+        p.putLong("bg_run_at", System.currentTimeMillis())        // shown in System health
         val anyAlerts = p.passAlerts.value || p.launchAlerts.value || p.collisionAlerts.value || p.eventAlerts.value || p.issAlerts.value
         if (!anyAlerts) return Result.success()
         if (Graph.catalog.size == 0) Graph.catalog.loadFromDisk()
@@ -54,6 +55,7 @@ class RefreshWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ct
             runCatching { CollisionAlerts.check(applicationContext) }
         }
         AlertPlanner.plan(applicationContext)
+        p.putLong("bg_refresh_at", System.currentTimeMillis())   // shown in System health
         return Result.success()
     }
 }
