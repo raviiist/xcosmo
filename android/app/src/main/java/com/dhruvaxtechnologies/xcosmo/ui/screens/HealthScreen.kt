@@ -163,11 +163,12 @@ fun HealthScreen(nav: Nav) {
             HudPanel(Modifier.fillMaxWidth(), accent = X.Amber) {
                 Text(t("health_reports_text"), style = MaterialTheme.typography.bodySmall, color = X.TextDim)
                 Spacer(Modifier.height(8.dp))
+                val queuedText = t("diag_queued")
                 HudButton(t("send_diagnostics"), {
                     Reporter.enqueue("DIAGNOSTICS", Diagnostics.report(), "info")
                     Reporter.scheduleFlush()
                     scope.launch { Reporter.flush() }
-                    sentMsg = t("diag_queued")
+                    sentMsg = queuedText
                 }, Modifier.fillMaxWidth(), filled = false, accent = X.Amber)
                 sentMsg?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = X.Amber, modifier = Modifier.padding(top = 6.dp)) }
             }
