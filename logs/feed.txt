@@ -1,16 +1,16 @@
-run: https://github.com/raviiist/xcosmo/actions/runs/51483891827
-time: Thu Dec 24 01:37:10 UTC 2026
+run: https://github.com/raviiist/xcosmo/actions/runs/51568176808
+time: Thu Dec 24 10:44:21 UTC 2026
 status: success
 {
- "generated": "2026-12-24T01:36:32.403662+00:00",
+ "generated": "2026-12-24T10:43:39.667014+00:00",
  "errors": [],
  "notes": [
-  "gp mirror: 8/8 groups fresh, 19800 objects",
-  "satcat-min: 19800 rows",
+  "gp mirror: 8/8 groups fresh, 19801 objects",
+  "satcat-min: 19801 rows",
   "jpl-cad: HTTP 200 '{\"signature\":{\"version\":\"1.5\",\"source\":\"NASA/JPL SBDB Close Approach Data API\"},\"count\":55,\"fields\":[\"des\",\"orbit_id\",\"jd\",\"cd\",\"dist\",\"dist_min\",\"dist_max\",\"v_'",
-  "jpl-sentry: HTTP 200 '{\"count\":\"2282\",\"data\":[{\"des\":\"2011 TO\",\"fullname\":\"(2011 TO)\",\"id\":\"bK11T00O\",\"last_obs\":\"2013-01-12\",\"last_obs_jd\":\"2456304.5\",\"ps_cum\":\"-6.15\",\"h\":\"26.32\",\"'",
+  "jpl-sentry: HTTP 200 '{\"count\":\"2282\",\"data\":[{\"des\":\"2011 TO\",\"ps_max\":\"-6.15\",\"fullname\":\"(2011 TO)\",\"n_imp\":1,\"last_obs\":\"2013-01-12\",\"v_inf\":\"8.55\",\"last_obs_jd\":\"2456304.5\",\"dia'",
   "jpl-fireball: HTTP 200 '{\"signature\":{\"version\":\"1.2\",\"source\":\"NASA/JPL Fireball Data API\"},\"count\":\"25\",\"fields\":[\"date\",\"energy\",\"impact-e\",\"lat\",\"lat-dir\",\"lon\",\"lon-dir\",\"alt\",\"ve'",
-  "jpl-comets: HTTP 200 '{\"signature\":{\"version\":\"1.0\",\"source\":\"NASA/JPL SBDB (Small-Body DataBase) Query API\"},\"fields\":[\"full_name\",\"q\",\"e\",\"tp\",\"M1\"],\"data\":[[\"    1P/Halley\",\"0.575'",
+  "jpl-comets: HTTP 200 '{\"signature\":{\"source\":\"NASA/JPL SBDB (Small-Body DataBase) Query API\",\"version\":\"1.0\"},\"fields\":[\"full_name\",\"q\",\"e\",\"tp\",\"M1\"],\"data\":[[\"    1P/Halley\",\"0.575'",
   "SOCRATES ok: https://celestrak.org/SOCRATES/table-socrates.php?CATNR={id}&ORDER=MAXPROB&MAX=50",
   "explainers kept from the last full run"
  ],
