@@ -1,14 +1,17 @@
-run: https://github.com/raviiist/xcosmo/actions/runs/51934126873
-time: Sat Dec 26 10:23:41 UTC 2026
+run: https://github.com/raviiist/xcosmo/actions/runs/51984729002
+time: Sat Dec 26 17:48:41 UTC 2026
 status: success
 {
- "generated": "2026-12-26T10:22:56.422479+00:00",
- "errors": [],
+ "generated": "2026-12-26T17:46:01.997605+00:00",
+ "errors": [
+  "CelesTrak active: HTTP Error 403: Forbidden"
+ ],
  "notes": [
-  "gp mirror: 8/8 groups fresh, 19826 objects",
-  "satcat-min: 19826 rows",
-  "jpl-cad: HTTP 200 '{\"signature\":{\"source\":\"NASA/JPL SBDB Close Approach Data API\",\"version\":\"1.5\"},\"count\":49,\"fields\":[\"des\",\"orbit_id\",\"jd\",\"cd\",\"dist\",\"dist_min\",\"dist_max\",\"v_'",
-  "jpl-sentry: HTTP 200 '{\"signature\":{\"source\":\"NASA/JPL Sentry Data API\",\"version\":\"2.0\"},\"count\":\"2282\",\"data\":[{\"diameter\":\"0.018\",\"last_obs\":\"2013-01-12\",\"h\":\"26.32\",\"ps_max\":\"-6.1'",
+  "gp active: kept previous copy",
+  "gp mirror: 7/8 groups fresh, 19825 objects",
+  "satcat-min: 19825 rows",
+  "jpl-cad: HTTP 200 '{\"signature\":{\"source\":\"NASA/JPL SBDB Close Approach Data API\",\"version\":\"1.5\"},\"count\":50,\"fields\":[\"des\",\"orbit_id\",\"jd\",\"cd\",\"dist\",\"dist_min\",\"dist_max\",\"v_'",
+  "jpl-sentry: HTTP 200 '{\"signature\":{\"version\":\"2.0\",\"source\":\"NASA/JPL Sentry Data API\"},\"data\":[{\"diameter\":\"0.018\",\"des\":\"2011 TO\",\"ts_max\":\"0\",\"v_inf\":\"8.55\",\"ps_cum\":\"-6.15\",\"h\":'",
   "jpl-fireball: HTTP 200 '{\"signature\":{\"version\":\"1.2\",\"source\":\"NASA/JPL Fireball Data API\"},\"count\":\"25\",\"fields\":[\"date\",\"energy\",\"impact-e\",\"lat\",\"lat-dir\",\"lon\",\"lon-dir\",\"alt\",\"ve'",
   "jpl-comets: HTTP 200 '{\"signature\":{\"version\":\"1.0\",\"source\":\"NASA/JPL SBDB (Small-Body DataBase) Query API\"},\"fields\":[\"full_name\",\"q\",\"e\",\"tp\",\"M1\"],\"data\":[[\"    1P/Halley\",\"0.575'",
   "SOCRATES ok: https://celestrak.org/SOCRATES/table-socrates.php?CATNR={id}&ORDER=MAXPROB&MAX=50",
