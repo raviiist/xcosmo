@@ -41,7 +41,7 @@
 == tap 'SAVE TO PHONE' at 540 1276
 == shot 39-export-saved
 total 124
--rwxrwx--- 1 u0_a185 media_rw 120584 2026-12-29 09:03 XCosmo-ISS_ZARYA-20261229-0903.xlsx
+-rwxrwx--- 1 u0_a181 media_rw 120583 2026-12-29 09:09 XCosmo-ISS_ZARYA-20261229-0909.xlsx
 == NOT FOUND: 'PASS SCHEDULE OVER GROUND STATIONS'
 == shot 36-stations
 == shot 37-stations-2
@@ -93,7 +93,7 @@ total 124
 == shot 92-hpop-result
 == shot 93-hpop-result-2
 == shot 94-hpop-passes
-== tap 'SHOW ORBIT ON 3-D GLOBE' at 283 1720
+== tap 'SHOW ORBIT ON 3-D GLOBE' at 283 1732
 == shot 95-hpop-globe
 == NOT FOUND: 'Hide catalogue'
 == shot 96-hpop-globe-only
