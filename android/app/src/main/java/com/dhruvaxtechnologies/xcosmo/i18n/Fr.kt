@@ -221,6 +221,7 @@ pinned=Épinglés
 pinned_empty=Touchez l'épingle d'un objet pour l'ajouter ici.
 pinned_empty_title=Rien d'épinglé
 pointing=Visée %1 %2° · inclinaison %3°
+contact_developer=Contacter le développeur
 privacy_policy=Politique de confidentialité
 propagation_failed=Position incalculable (données anciennes ou invalides).
 pull_refresh=Touchez actualiser pour charger.

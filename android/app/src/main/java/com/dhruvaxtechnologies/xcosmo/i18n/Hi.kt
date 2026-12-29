@@ -221,6 +221,7 @@ pinned=पिन किए गए
 pinned_empty=किसी भी वस्तु पर पिन टैप करके यहाँ जोड़ें।
 pinned_empty_title=अभी कुछ पिन नहीं
 pointing=दिशा %1 %2° · झुकाव %3°
+contact_developer=डेवलपर से संपर्क करें
 privacy_policy=गोपनीयता नीति
 propagation_failed=स्थिति की गणना नहीं हो सकी (पुराना या अमान्य डेटा)।
 pull_refresh=लोड करने के लिए रीफ़्रेश टैप करें।

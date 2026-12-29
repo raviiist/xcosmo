@@ -227,6 +227,7 @@ pinned=Pinned
 pinned_empty=Tap the pin on any object to add it here.
 pinned_empty_title=Nothing pinned yet
 pointing=Pointing %1 %2° · tilt %3°
+contact_developer=Contact the developer
 privacy_policy=Privacy policy
 propagation_failed=Position could not be calculated (old or invalid data).
 pull_refresh=Tap refresh to load.

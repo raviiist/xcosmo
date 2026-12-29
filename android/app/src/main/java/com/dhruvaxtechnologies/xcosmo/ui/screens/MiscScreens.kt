@@ -257,6 +257,13 @@ fun SettingsScreen(nav: Nav) {
                 Spacer(Modifier.height(8.dp))
                 Text(t("sources_credits"), style = MaterialTheme.typography.labelLarge, color = X.Cyan, modifier = Modifier.clickable { nav.push(Route.Sources) }.padding(vertical = 6.dp))
                 Text(t("privacy_policy"), style = MaterialTheme.typography.labelLarge, color = X.Cyan, modifier = Modifier.clickable { openUrl(ctx, BuildConfig.PRIVACY_URL) }.padding(vertical = 6.dp))
+                Column(Modifier.fillMaxWidth().clickable {
+                    com.dhruvaxtechnologies.xcosmo.ui.components.contactDeveloper(ctx, com.dhruvaxtechnologies.xcosmo.ui.components.SUPPORT_EMAIL,
+                        "XCosmo ${BuildConfig.VERSION_NAME}")
+                }.padding(vertical = 6.dp)) {
+                    Text(t("contact_developer"), style = MaterialTheme.typography.labelLarge, color = X.Cyan)
+                    Text(com.dhruvaxtechnologies.xcosmo.ui.components.SUPPORT_EMAIL, style = MaterialTheme.typography.bodySmall, color = X.TextDim)
+                }
                 Text(t("system_health"), style = MaterialTheme.typography.labelLarge, color = X.Cyan,
                     modifier = Modifier.clickable { nav.push(Route.Health) }.padding(vertical = 6.dp))
                 Text(t("disclaimer_title"), style = MaterialTheme.typography.labelLarge, color = X.TextDim)

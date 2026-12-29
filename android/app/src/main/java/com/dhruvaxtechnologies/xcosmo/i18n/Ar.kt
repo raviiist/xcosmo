@@ -221,6 +221,7 @@ pinned=المثبّتة
 pinned_empty=اضغط على الدبوس في أي جسم لإضافته هنا.
 pinned_empty_title=لا شيء مثبّت بعد
 pointing=الاتجاه %1 %2° · الميل %3°
+contact_developer=تواصل مع المطوّر
 privacy_policy=سياسة الخصوصية
 propagation_failed=تعذّر حساب الموقع (بيانات قديمة أو غير صالحة).
 pull_refresh=اضغط تحديث للتحميل.

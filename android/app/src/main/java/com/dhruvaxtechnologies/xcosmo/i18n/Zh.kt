@@ -221,6 +221,7 @@ pinned=已固定
 pinned_empty=点按任意物体上的图钉即可添加到这里。
 pinned_empty_title=尚未固定任何物体
 pointing=指向 %1 %2° · 仰角 %3°
+contact_developer=联系开发者
 privacy_policy=隐私政策
 propagation_failed=无法计算位置（数据过旧或无效）。
 pull_refresh=点按刷新以加载。

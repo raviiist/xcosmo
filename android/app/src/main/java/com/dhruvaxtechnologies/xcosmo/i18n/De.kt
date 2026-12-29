@@ -221,6 +221,7 @@ pinned=Markiert
 pinned_empty=Tippe auf die Nadel eines Objekts, um es hier hinzuzufügen.
 pinned_empty_title=Noch nichts markiert
 pointing=Richtung %1 %2° · Neigung %3°
+contact_developer=Entwickler kontaktieren
 privacy_policy=Datenschutz
 propagation_failed=Position nicht berechenbar (alte oder ungültige Daten).
 pull_refresh=Zum Laden aktualisieren tippen.

@@ -20,8 +20,8 @@ android {
         applicationId = "com.dhruvaxtechnologies.xcosmo"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.0.2"
 
         buildConfigField("String", "FEED_BASE_URL", cfgStr("FEED_BASE_URL"))
         buildConfigField("String", "PLAY_URL", cfgStr("PLAY_URL"))

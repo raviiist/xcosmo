@@ -221,6 +221,7 @@ pinned=ピン留め
 pinned_empty=物体のピンをタップするとここに追加されます。
 pinned_empty_title=まだピン留めはありません
 pointing=方位 %1 %2° · 傾き %3°
+contact_developer=開発者に連絡
 privacy_policy=プライバシーポリシー
 propagation_failed=位置を計算できません（古いまたは無効なデータ）。
 pull_refresh=更新をタップして読み込みます。

@@ -221,6 +221,7 @@ pinned=Fijados
 pinned_empty=Toca el pin de cualquier objeto para añadirlo aquí.
 pinned_empty_title=Nada fijado aún
 pointing=Apuntando %1 %2° · inclinación %3°
+contact_developer=Contactar con el desarrollador
 privacy_policy=Política de privacidad
 propagation_failed=No se pudo calcular la posición (datos antiguos o inválidos).
 pull_refresh=Toca actualizar para cargar.
