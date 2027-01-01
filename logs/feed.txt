@@ -1,16 +1,16 @@
-run: https://github.com/raviiist/xcosmo/actions/runs/53174403102
-time: Fri Jan  1 17:37:53 UTC 2027
+run: https://github.com/raviiist/xcosmo/actions/runs/53219230376
+time: Fri Jan  1 23:55:00 UTC 2027
 status: success
 {
- "generated": "2027-01-01T17:37:20.711073+00:00",
+ "generated": "2027-01-01T23:54:26.549804+00:00",
  "errors": [],
  "notes": [
-  "gp mirror: 8/8 groups fresh, 19844 objects",
-  "satcat-min: 19844 rows",
-  "jpl-cad: HTTP 200 '{\"signature\":{\"source\":\"NASA/JPL SBDB Close Approach Data API\",\"version\":\"1.5\"},\"count\":56,\"fields\":[\"des\",\"orbit_id\",\"jd\",\"cd\",\"dist\",\"dist_min\",\"dist_max\",\"v_'",
-  "jpl-sentry: HTTP 200 '{\"count\":\"2284\",\"data\":[{\"fullname\":\"(2011 TO)\",\"id\":\"bK11T00O\",\"last_obs\":\"2013-01-12\",\"v_inf\":\"8.55\",\"n_imp\":1,\"last_obs_jd\":\"2456304.5\",\"ps_max\":\"-6.15\",\"ip\"'",
+  "gp mirror: 8/8 groups fresh, 19827 objects",
+  "satcat-min: 19827 rows",
+  "jpl-cad: HTTP 200 '{\"signature\":{\"source\":\"NASA/JPL SBDB Close Approach Data API\",\"version\":\"1.5\"},\"count\":60,\"fields\":[\"des\",\"orbit_id\",\"jd\",\"cd\",\"dist\",\"dist_min\",\"dist_max\",\"v_'",
+  "jpl-sentry: HTTP 200 '{\"signature\":{\"source\":\"NASA/JPL Sentry Data API\",\"version\":\"2.0\"},\"count\":\"2285\",\"data\":[{\"ip\":\"2.952e-06\",\"range\":\"2064-2064\",\"last_obs\":\"2013-01-12\",\"ps_cum\"'",
   "jpl-fireball: HTTP 200 '{\"signature\":{\"source\":\"NASA/JPL Fireball Data API\",\"version\":\"1.2\"},\"count\":\"25\",\"fields\":[\"date\",\"energy\",\"impact-e\",\"lat\",\"lat-dir\",\"lon\",\"lon-dir\",\"alt\",\"ve'",
-  "jpl-comets: HTTP 200 '{\"signature\":{\"source\":\"NASA/JPL SBDB (Small-Body DataBase) Query API\",\"version\":\"1.0\"},\"fields\":[\"full_name\",\"q\",\"e\",\"tp\",\"M1\"],\"data\":[[\"    1P/Halley\",\"0.575'",
+  "jpl-comets: HTTP 200 '{\"signature\":{\"version\":\"1.0\",\"source\":\"NASA/JPL SBDB (Small-Body DataBase) Query API\"},\"fields\":[\"full_name\",\"q\",\"e\",\"tp\",\"M1\"],\"data\":[[\"    1P/Halley\",\"0.575'",
   "SOCRATES ok: https://celestrak.org/SOCRATES/table-socrates.php?CATNR={id}&ORDER=MAXPROB&MAX=50",
   "explainers kept from the last full run"
  ],
